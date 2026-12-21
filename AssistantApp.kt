@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -132,6 +133,13 @@ private fun saveEntries(context: Context, key: String, entries: List<VirtusEntry
 fun AssistantApp() {
     val context = LocalContext.current
     var selected by remember { mutableIntStateOf(0) }
+    var showLiturgicalCalendar by remember { mutableStateOf(false) }
+    var returnSection by remember { mutableIntStateOf(0) }
+
+    fun openLiturgicalCalendar() {
+        returnSection = selected
+        showLiturgicalCalendar = true
+    }
 
     val agenda = remember(context) {
         androidx.compose.runtime.mutableStateListOf<VirtusEntry>().apply {
@@ -224,7 +232,10 @@ fun AssistantApp() {
                 sections.forEachIndexed { index, label ->
                     NavigationBarItem(
                         selected = selected == index,
-                        onClick = { selected = index },
+                        onClick = {
+                            showLiturgicalCalendar = false
+                            selected = index
+                        },
                         icon = { Icon(icons[index], contentDescription = label) },
                         label = { Text(label, fontSize = 10.sp, maxLines = 1) }
                     )
@@ -232,7 +243,7 @@ fun AssistantApp() {
             }
         },
         floatingActionButton = {
-            if (selected != 0) {
+            if (selected != 0 && !showLiturgicalCalendar) {
                 FloatingActionButton(
                     onClick = { openEditor() },
                     containerColor = Wine,
@@ -243,14 +254,22 @@ fun AssistantApp() {
             }
         }
     ) { padding ->
-        when (selected) {
-            0 -> HomeScreen(
+        when {
+            showLiturgicalCalendar -> LiturgicalCalendarScreen(
+                modifier = Modifier.padding(padding),
+                onBack = {
+                    showLiturgicalCalendar = false
+                    selected = returnSection
+                }
+            )
+            selected == 0 -> HomeScreen(
                 modifier = Modifier.padding(padding),
                 agenda = agenda,
                 tasks = tasks,
                 readings = readings,
                 projects = projects,
-                onNavigate = { selected = it }
+                onNavigate = { selected = it },
+                onOpenCalendar = { openLiturgicalCalendar() }
             )
             else -> EntrySectionScreen(
                 modifier = Modifier.padding(padding),
@@ -260,7 +279,8 @@ fun AssistantApp() {
                 onAdd = { openEditor() },
                 onEdit = { openEditor(it) },
                 onDelete = { deleteEntry(it) },
-                onChange = { changeEntry(it) }
+                onChange = { changeEntry(it) },
+                onOpenCalendar = { openLiturgicalCalendar() }
             )
         }
     }
@@ -285,7 +305,8 @@ private fun HomeScreen(
     tasks: List<VirtusEntry>,
     readings: List<VirtusEntry>,
     projects: List<VirtusEntry>,
-    onNavigate: (Int) -> Unit
+    onNavigate: (Int) -> Unit,
+    onOpenCalendar: () -> Unit
 ) {
     val pendingTasks = tasks.count { !it.done }
     val completedTasks = tasks.count { it.done }
@@ -312,6 +333,23 @@ private fun HomeScreen(
                 color = Ink.copy(alpha = .72f),
                 fontSize = 14.sp
             )
+        }
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenCalendar),
+                colors = CardDefaults.cardColors(containerColor = Paper),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = Wine, modifier = Modifier.size(28.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("Calendário litúrgico", color = Wine, fontWeight = FontWeight.SemiBold)
+                        Text("Santos, solenidades e tempos da Igreja", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
+                    }
+                    Icon(Icons.Default.ChevronRight, contentDescription = "Abrir calendário", tint = Wine)
+                }
+            }
         }
         item {
             Card(
@@ -367,7 +405,7 @@ private fun HomeScreen(
         }
         item {
             Text(
-                "VIRTUS · versão 0.2 funcional",
+                "VIRTUS · versão 0.3 · calendário litúrgico",
                 color = Ink.copy(alpha = .45f),
                 fontSize = 11.sp,
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
@@ -385,7 +423,8 @@ private fun EntrySectionScreen(
     onAdd: () -> Unit,
     onEdit: (VirtusEntry) -> Unit,
     onDelete: (VirtusEntry) -> Unit,
-    onChange: (VirtusEntry) -> Unit
+    onChange: (VirtusEntry) -> Unit,
+    onOpenCalendar: () -> Unit
 ) {
     val title = when (section) {
         1 -> "Agenda"
@@ -413,6 +452,23 @@ private fun EntrySectionScreen(
             Text(subtitle, color = Ink.copy(alpha = .7f), fontSize = 14.sp)
         }
         if (section == 5) {
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenCalendar),
+                    colors = CardDefaults.cardColors(containerColor = Wine),
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = Gold, modifier = Modifier.size(28.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("Calendário litúrgico", color = Ivory, fontWeight = FontWeight.SemiBold)
+                            Text("Conheça os santos, festas e solenidades de cada dia.", color = Ivory.copy(alpha = .82f), fontSize = 11.sp)
+                        }
+                        Icon(Icons.Default.ChevronRight, contentDescription = "Abrir calendário", tint = Gold)
+                    }
+                }
+            }
             item { LectioDivinaCard(context) }
             item { SectionHeading("Intenções de oração") }
         }
