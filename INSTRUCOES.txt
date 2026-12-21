@@ -1,0 +1,14 @@
+VIRTUS - CORREÇÃO DE CONFIGURAÇÃO GRADLE
+
+Copie/substitua estes dois arquivos na RAIZ do repositório:
+- build.gradle.kts
+- settings.gradle.kts
+
+IMPORTANTE:
+1. O nome tem que ser exatamente build.gradle.kts (sem "(1)").
+2. Não coloque estes arquivos dentro da pasta app.
+3. O arquivo app/build.gradle.kts é diferente e não deve ser substituído por este arquivo da raiz.
+4. No GitHub, abra Code > build.gradle.kts (raiz) > Edit (lápis) > Ctrl+A > cole o conteúdo do arquivo daqui > Commit changes.
+5. Repita para settings.gradle.kts somente se for atualizar também sua configuração de repositórios.
+
+O arquivo build.gradle (1).kts é um duplicado e não é usado pelo Gradle; ele pode ser ignorado por enquanto.
