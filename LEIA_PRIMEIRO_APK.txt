@@ -1,0 +1,48 @@
+VIRTUS — COMO GERAR O APK (WINDOWS + GITHUB)
+
+O projeto já tem um fluxo de compilação na nuvem em:
+.github/workflows/build-apk.yml
+
+1) Crie ou entre na sua conta em https://github.com
+2) Crie um repositório chamado: virtus-android
+   Pode deixá-lo privado.
+3) No computador, extraia este ZIP.
+4) Abra a pasta extraída e selecione TODO o conteúdo que está dentro dela.
+   Atenção: envie também a pasta oculta/ocultável .github.
+   A pasta .github deve ficar diretamente na raiz do repositório, ao lado de app,
+   build.gradle.kts e settings.gradle.kts. Não envie a pasta Projeto_VIRTUS
+   como uma subpasta dentro do repositório.
+5) No GitHub, abra Add file > Upload files e envie os arquivos e pastas selecionados.
+6) No fim da página, escolha Commit changes.
+7) Abra a aba Actions do repositório.
+8) Selecione “Build VIRTUS APK” e toque em Run workflow.
+9) Quando a execução terminar com um visto verde, abra a execução e procure
+   Artifacts > VIRTUS-debug-apk. Baixe esse ZIP.
+10) Extraia o ZIP baixado. Dentro dele estará app-debug.apk.
+11) Transfira app-debug.apk para o Android e toque nele para instalar.
+    Se o Android bloquear, autorize temporariamente a instalação para o app
+    que está abrindo o arquivo (por exemplo, Arquivos ou Chrome), em Configurações.
+
+SE A COMPILAÇÃO FALHAR
+Abra a execução em Actions, entre na etapa vermelha e copie o primeiro erro
+completo. Envie aqui o texto ou uma captura de tela para eu corrigir o projeto.
+
+O QUE ESTA VERSÃO JÁ TEM
+- Aplicativo Android nativo com Kotlin e Jetpack Compose.
+- Tela inicial e navegação visual com abas Início, Agenda, Tarefas, Leituras,
+  Projetos e Fé.
+- Identidade visual vinho, dourado e marfim.
+
+O QUE AINDA NÃO ESTÁ IMPLEMENTADO NESTA VERSÃO 0.1.0
+- As abas ainda não abrem telas funcionais independentes.
+- Agenda, tarefas, leituras, projetos, alarmes e sincronização ainda não estão
+  implementados como funcionalidades completas.
+
+REQUISITOS DO BUILD
+- JDK 17
+- Android SDK Platform 35 e Build Tools 35.0.0
+- Gradle 8.11.1
+
+O workflow instala esses componentes na máquina de compilação do GitHub.
+O APK gerado é de depuração (debug), indicado para instalar e testar, não para
+publicação final na Play Store.
