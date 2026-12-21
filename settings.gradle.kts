@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AssistentePessoal"
+rootProject.name = "VIRTUS"
 include(":app")
