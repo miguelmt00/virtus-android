@@ -242,6 +242,8 @@ fun AssistantApp() {
                         selected = selected == index,
                         onClick = {
                             showLiturgicalCalendar = false
+                            showRosaryGuide = false
+                            showReminderSettings = false
                             selected = index
                         },
                         icon = { Icon(icons[index], contentDescription = label) },
@@ -251,7 +253,7 @@ fun AssistantApp() {
             }
         },
         floatingActionButton = {
-            if (selected != 0 && !showLiturgicalCalendar) {
+            if (selected != 0 && !showLiturgicalCalendar && !showRosaryGuide && !showReminderSettings) {
                 FloatingActionButton(
                     onClick = { openEditor() },
                     containerColor = Wine,
