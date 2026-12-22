@@ -227,15 +227,14 @@ fun AssistantApp() {
         saveEntries(context, currentKey(selected), list)
     }
 
-    val sections = listOf("Início", "Agenda", "Tarefas", "Leituras", "Projetos", "Fé", "Avisos")
+    val sections = listOf("Início", "Agenda", "Tarefas", "Leituras", "Projetos", "Fé")
     val icons = listOf(
         Icons.Default.Home,
         Icons.Default.CalendarMonth,
         Icons.Default.CheckCircle,
         Icons.Default.MenuBook,
         Icons.Default.Folder,
-        Icons.Default.Favorite,
-        Icons.Default.Notifications
+        Icons.Default.Favorite
     )
 
     Scaffold(
