@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -195,7 +197,7 @@ internal fun ReminderSettingsScreen(
         }
         Text("Cada lembrete tem seu próprio horário e uma mensagem ligada à atividade correspondente.", color = ReminderInk.copy(alpha = .72f), fontSize = 13.sp)
         Column(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             options.forEachIndexed { index, option ->
@@ -226,7 +228,9 @@ internal fun ReminderSettingsScreen(
             onClick = {
                 val valid = options.all { !it.enabled || runCatching { LocalTime.parse(it.time) }.isSuccess }
                 if (valid) {
-                    if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    if (options.none { it.enabled }) {
+                        persistAndSchedule()
+                    } else if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                         permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     } else {
                         persistAndSchedule()
