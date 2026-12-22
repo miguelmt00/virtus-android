@@ -1,38 +1,34 @@
-# VIRTUS — Android
+# VIRTUS 0.4.1 — projeto Android completo
 
-Projeto inicial do VIRTUS, um assistente pessoal Android com identidade vinho, dourado e marfim.
+Este ZIP já está organizado como raiz do repositório. Depois de extrair, você deve ver `app/`, `.github/`, `build.gradle.kts` e `settings.gradle.kts` no mesmo nível.
 
-## Estado desta versão
+## Atualização no GitHub
 
-Esta é uma base inicial de interface em Jetpack Compose. Ainda não contém todas as funcionalidades planejadas. Agenda persistente, tarefas, leituras, projetos, alarmes, widgets nativos, autenticação e sincronização em nuvem serão implementados e testados em etapas.
+1. Extraia o ZIP.
+2. Abra `miguelmt00/virtus-android` → **Add file** → **Upload files**.
+3. Arraste o **conteúdo** da pasta extraída, sem colocar tudo dentro de uma pasta extra.
+4. Confirme que os caminhos enviados começam por `app/` e `.github/` e substituem os arquivos de mesmo caminho.
+5. Faça o commit na branch `main`.
+6. Em **Actions**, escolha a execução **Build VIRTUS APK** e baixe o artefato `VIRTUS-0.4.1-debug-apk`.
 
-## Gerar o APK usando somente o celular
+## Como evitar instalar um APK antigo
 
-Este pacote inclui um fluxo de compilação na nuvem com GitHub Actions. Não é necessário instalar Android Studio no celular.
+O workflow agora verifica `versionCode = 5`, `versionName = 0.4.1`, o formulário de cadastro e as telas interativas antes de compilar. Se os arquivos dentro de `app/src/main/...` não tiverem sido substituídos, a etapa de verificação falhará em vez de criar um APK desatualizado.
 
-1. No navegador do celular, entre em https://github.com e crie uma conta ou faça login.
-2. Crie um repositório novo chamado `virtus-android` (pode ser privado).
-3. Extraia este ZIP no celular usando o gerenciador de arquivos. Envie o conteúdo da pasta `Projeto_VIRTUS` para a raiz do repositório, mantendo a pasta `.github`.
-4. Abra a aba **Actions** do repositório. Se solicitado, habilite GitHub Actions.
-5. Selecione **Build VIRTUS APK** e toque em **Run workflow**. Também haverá compilação automática a cada envio para a branch `main`.
-6. Quando a execução terminar com sucesso, abra a execução e baixe o artefato `VIRTUS-debug-apk`.
-7. Extraia o ZIP baixado e instale `app-debug.apk` no Android. Talvez seja necessário autorizar a instalação pelo navegador ou gerenciador de arquivos.
+O `applicationId` permanece `br.com.virtus.app`, para permitir atualizar a instalação anterior.
 
-## Requisitos de compilação
+## Funcionalidades incluídas
 
-- JDK 17
-- Android SDK Platform 35 e Build Tools 35.0.0
-- Gradle 8.11.1
+- Navegação entre Início, Agenda, Tarefas, Leituras, Projetos e Fé.
+- Cartões rápidos clicáveis.
+- Agenda: cadastrar, editar e excluir compromissos com data e horário em campos de texto.
+- Tarefas: cadastrar, editar, excluir e concluir.
+- Leituras: cadastrar materiais e acompanhar o progresso com controle deslizante.
+- Projetos: cadastrar, editar, excluir e marcar como concluídos.
+- Fé: intenções de oração e anotações de Lectio Divina salvas localmente.
+- Calendário litúrgico: navegação por mês, busca, filtros e breves descrições.
+- Ícone adaptativo do Android.
 
-O workflow configura esses componentes automaticamente.
+## Limitações ainda existentes
 
-## Identidade
-
-- Nome: VIRTUS
-- Ícone: cruz pátea dourada sobre fundo vinho
-- Paleta: vinho `#521F32`, dourado `#C5A15B`, marfim `#F4EBDD`
-- Application ID: `br.com.virtus.app`
-
-## Observação sobre o APK
-
-O workflow gera um APK de depuração (`debug`), adequado para instalar e testar. Para distribuição pública na Play Store, será necessário configurar assinatura de versão (`release`) e concluir testes adicionais.
+A data e o horário da Agenda são digitados manualmente (ainda não há seletor visual de calendário/relógio). O módulo Agenda ainda não programa notificações; o módulo Fé guarda um conjunto atual de anotações de Lectio Divina, sem histórico diário separado. Não há sincronização em nuvem.

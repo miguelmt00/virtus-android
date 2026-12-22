@@ -40,14 +40,21 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      - name: Verify project files
+      - name: Verify this is the interactive VIRTUS 0.4.1 source
+        shell: bash
         run: |
-          test -f settings.gradle.kts
-          test -f build.gradle.kts
-          test -f app/build.gradle.kts
-          test -f app/src/main/AndroidManifest.xml
-          test -f app/src/main/java/br/com/projetopessoal/assistente/ui/AssistantApp.kt
-          test -f app/src/main/java/br/com/projetopessoal/assistente/ui/LiturgicalCalendar.kt
+          set -euo pipefail
+          grep -Fq 'versionCode = 5' app/build.gradle.kts
+          grep -Fq 'versionName = "0.4.1"' app/build.gradle.kts
+          grep -Fq 'applicationId = "br.com.virtus.app"' app/build.gradle.kts
+          grep -Fq 'onClick = { openEditor() }' app/src/main/java/br/com/projetopessoal/assistente/ui/AssistantApp.kt
+          grep -Fq 'private fun EntryEditorDialog' app/src/main/java/br/com/projetopessoal/assistente/ui/AssistantApp.kt
+          grep -Fq 'LectioDivinaCard(context)' app/src/main/java/br/com/projetopessoal/assistente/ui/AssistantApp.kt
+          grep -Fq 'LiturgicalCalendarScreen(' app/src/main/java/br/com/projetopessoal/assistente/ui/AssistantApp.kt
+          grep -Fq 'fun LiturgicalCalendarScreen' app/src/main/java/br/com/projetopessoal/assistente/ui/LiturgicalCalendar.kt
+          grep -Fq 'android:icon="@mipmap/ic_launcher"' app/src/main/AndroidManifest.xml
+          test -f app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          echo "VIRTUS 0.4.1 source check passed." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build VIRTUS debug APK
         run: gradle --no-daemon --stacktrace :app:assembleDebug
@@ -57,12 +64,12 @@ jobs:
           APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK_PATH"
           ls -lh "$APK_PATH"
-          echo "APK gerado com sucesso: $APK_PATH" >> "$GITHUB_STEP_SUMMARY"
+          echo "APK gerado: $APK_PATH" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload VIRTUS APK
         uses: actions/upload-artifact@v4
         with:
-          name: VIRTUS-0.4-debug-apk
+          name: VIRTUS-0.4.1-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
