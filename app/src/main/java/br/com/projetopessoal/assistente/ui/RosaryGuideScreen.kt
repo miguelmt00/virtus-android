@@ -24,6 +24,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,7 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.DayOfWeek
-import java.time.LocalDate
+import java.time.LocalDateTime
+import kotlinx.coroutines.delay
 
 private val RosaryWine = Color(0xFF521F32)
 private val RosaryGold = Color(0xFFC5A15B)
@@ -86,8 +88,24 @@ internal fun RosaryGuideScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit
 ) {
-    val suggested = remember { suggestedMysteries(LocalDate.now().dayOfWeek) }
-    var mysterySet by remember { mutableStateOf(suggested) }
+    var currentDateTime by remember { mutableStateOf(LocalDateTime.now()) }
+    var manuallySelected by remember { mutableStateOf(false) }
+    val suggested = suggestedMysteries(currentDateTime.dayOfWeek)
+    var mysterySet by remember { mutableStateOf(suggestedMysteries(LocalDateTime.now().dayOfWeek)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000L)
+            currentDateTime = LocalDateTime.now()
+        }
+    }
+    LaunchedEffect(suggested, manuallySelected) {
+        if (!manuallySelected) mysterySet = suggested
+    }
+    val greeting = when (currentDateTime.hour) {
+        in 5..11 -> "Bom dia"
+        in 12..17 -> "Boa tarde"
+        else -> "Boa noite"
+    }
     var stepIndex by remember { mutableStateOf(0) }
     val steps = remember(mysterySet) { buildRosarySteps(mysterySet) }
     val current = steps[stepIndex]
@@ -107,17 +125,17 @@ internal fun RosaryGuideScreen(
         Card(colors = CardDefaults.cardColors(containerColor = RosaryPaper), shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Mistérios do dia", color = RosaryWine, fontWeight = FontWeight.SemiBold)
-                Text("Sugestão para hoje: $suggested", color = RosaryInk.copy(alpha = .72f), fontSize = 12.sp)
+                Text("$greeting · sugestão para hoje: $suggested", color = RosaryInk.copy(alpha = .72f), fontSize = 12.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     listOf("Gozosos", "Luminosos", "Dolorosos", "Gloriosos").forEach { option ->
                         FilterChip(
                             selected = mysterySet == option,
-                            onClick = { mysterySet = option; stepIndex = 0 },
+                            onClick = { mysterySet = option; manuallySelected = true; stepIndex = 0 },
                             label = { Text(option, fontSize = 10.sp) }
                         )
                     }
                 }
-                TextButton(onClick = { mysterySet = suggested; stepIndex = 0 }) {
+                TextButton(onClick = { manuallySelected = false; mysterySet = suggested; stepIndex = 0 }) {
                     Text("Voltar aos mistérios sugeridos")
                 }
             }
