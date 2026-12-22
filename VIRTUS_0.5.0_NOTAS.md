@@ -4,6 +4,7 @@
 
 - Experiência inicial de Santo Terço guiado, com seleção dos mistérios por dia da semana e possibilidade de escolha manual.
 - Sequência organizada em orações iniciais, cinco dezenas e encerramento.
+- Atualização automática dos mistérios sugeridos e da saudação conforme o dia e o horário local.
 - Estrutura preparada para inserir os textos integrais das orações conforme a redação escolhida pelo usuário.
 - Cadastro de livros com total de páginas e última página lida.
 - Cálculo automático da porcentagem lida: página atual ÷ total de páginas × 100.
