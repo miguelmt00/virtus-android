@@ -826,6 +826,45 @@ internal fun LiturgicalCalendarScreen(
                 }
             }
             item {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(selectedDate.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", locale)).replaceFirstChar { it.titlecase(locale) }, color = CalendarInk, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Text("${selectedEvents.size} celebração(ões) ou recordação(ões) cadastrada(s)", color = CalendarMuted, fontSize = 11.sp)
+                }
+            }
+            item {
+                SaintOfDayCard(
+                    date = selectedDate,
+                    onOpen = { activePage = "saint" }
+                )
+            }
+            item {
+                DailyLiturgyGuideCard(
+                    date = selectedDate,
+                    onOpenCompleteLiturgy = { activePage = "liturgy" }
+                )
+            }
+            if (selectedEvents.isEmpty()) {
+                item { CalendarEmptyCard("Nenhuma celebração oficial ou recordação local cadastrada nesta data para esta base", "Consulte também o Santo do Dia: a página traz a memória hagiográfica, imagem e breve vida do santo, sem confundir essa recordação com o grau litúrgico da Missa.") }
+            } else {
+                items(selectedEvents, key = { "selected-${it.date}-${it.title}" }) { event ->
+                    LiturgicalEventCard(event = event)
+                }
+            }
+            if (filteredMonthEvents.any { it.date != selectedDate }) {
+                item {
+                    Text("Outras celebrações de $monthTitle", color = CalendarInk, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                }
+                items(filteredMonthEvents.filter { it.date != selectedDate }.take(12), key = { "month-${it.date}-${it.title}" }) { event ->
+                    LiturgicalEventCard(event = event, compact = true, onClick = {
+                        selectedDate = event.date
+                    })
+                }
+            }
+            item {
+                Text("Encontre um santo ou uma celebração", color = CalendarInk, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text("A busca fica no fim do calendário para deixar a liturgia e o santo do dia em primeiro plano.", color = CalendarMuted, fontSize = 11.sp)
+            }
+            item {
                 OutlinedTextField(
                     value = search,
                     onValueChange = { search = it },
@@ -857,42 +896,6 @@ internal fun LiturgicalCalendarScreen(
                             selectedDate = event.date
                             month = YearMonth.from(event.date)
                             search = ""
-                        })
-                    }
-                }
-            } else {
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(selectedDate.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", locale)).replaceFirstChar { it.titlecase(locale) }, color = CalendarInk, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                        Text("${selectedEvents.size} celebração(ões) ou recordação(ões) cadastrada(s)", color = CalendarMuted, fontSize = 11.sp)
-                    }
-                }
-                item {
-                    SaintOfDayCard(
-                        date = selectedDate,
-                        onOpen = { activePage = "saint" }
-                    )
-                }
-                item {
-                    DailyLiturgyGuideCard(
-                        date = selectedDate,
-                        onOpenCompleteLiturgy = { activePage = "liturgy" }
-                    )
-                }
-                if (selectedEvents.isEmpty()) {
-                    item { CalendarEmptyCard("Nenhuma celebração oficial ou recordação local cadastrada nesta base para esta data", "Consulte também o Santo do Dia: a página traz a memória hagiográfica, imagem e breve vida do santo, sem confundir essa recordação com o grau litúrgico da Missa.") }
-                } else {
-                    items(selectedEvents, key = { "selected-${it.date}-${it.title}" }) { event ->
-                        LiturgicalEventCard(event = event)
-                    }
-                }
-                if (filteredMonthEvents.any { it.date != selectedDate }) {
-                    item {
-                        Text("Outras celebrações de $monthTitle", color = CalendarInk, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                    items(filteredMonthEvents.filter { it.date != selectedDate }.take(12), key = { "month-${it.date}-${it.title}" }) { event ->
-                        LiturgicalEventCard(event = event, compact = true, onClick = {
-                            selectedDate = event.date
                         })
                     }
                 }
