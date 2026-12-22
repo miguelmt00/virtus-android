@@ -61,6 +61,8 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -86,6 +88,52 @@ private val Ivory = Color(0xFFECE5D6)
 private val Ink = Color(0xFF202A38)
 private val Paper = Color(0xFFF8F4EA)
 private const val PREFS_NAME = "virtus_local_data"
+
+private data class RosaryMysterySet(
+    val name: String,
+    val mysteries: List<String>
+)
+
+private val rosaryMysterySets = listOf(
+    RosaryMysterySet("Gozosos", listOf(
+        "A Anunciação do Anjo a Maria",
+        "A Visitação de Maria a Isabel",
+        "O Nascimento de Jesus em Belém",
+        "A Apresentação de Jesus no Templo",
+        "A Perda e o Encontro do Menino Jesus no Templo"
+    )),
+    RosaryMysterySet("Luminosos", listOf(
+        "O Batismo de Jesus no Jordão",
+        "As Bodas de Caná",
+        "O Anúncio do Reino de Deus",
+        "A Transfiguração de Jesus",
+        "A Instituição da Eucaristia"
+    )),
+    RosaryMysterySet("Dolorosos", listOf(
+        "A Agonia de Jesus no Horto das Oliveiras",
+        "A Flagelação de Jesus",
+        "A Coroação de Espinhos",
+        "Jesus Carrega a Cruz até o Calvário",
+        "A Crucifixão e Morte de Jesus"
+    )),
+    RosaryMysterySet("Gloriosos", listOf(
+        "A Ressurreição de Jesus",
+        "A Ascensão de Jesus ao Céu",
+        "A Descida do Espírito Santo",
+        "A Assunção de Nossa Senhora",
+        "A Coroação de Nossa Senhora como Rainha do Céu e da Terra"
+    ))
+)
+
+private fun suggestedMysterySet(dateTime: java.time.LocalDateTime): RosaryMysterySet {
+    val name = when (dateTime.dayOfWeek) {
+        java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.SATURDAY -> "Gozosos"
+        java.time.DayOfWeek.TUESDAY, java.time.DayOfWeek.FRIDAY -> "Dolorosos"
+        java.time.DayOfWeek.WEDNESDAY, java.time.DayOfWeek.SUNDAY -> "Gloriosos"
+        java.time.DayOfWeek.THURSDAY -> "Luminosos"
+    }
+    return rosaryMysterySets.first { it.name == name }
+}
 
 private data class VirtusEntry(
     val id: String = UUID.randomUUID().toString(),
@@ -146,6 +194,7 @@ fun AssistantApp() {
     val context = LocalContext.current
     var selected by remember { mutableIntStateOf(0) }
     var showLiturgicalCalendar by remember { mutableStateOf(false) }
+    var showRosary by remember { mutableStateOf(false) }
     var returnSection by remember { mutableIntStateOf(0) }
 
     fun openLiturgicalCalendar() {
@@ -246,6 +295,7 @@ fun AssistantApp() {
                         selected = selected == index,
                         onClick = {
                             showLiturgicalCalendar = false
+                            showRosary = false
                             selected = index
                         },
                         icon = { Icon(icons[index], contentDescription = label) },
@@ -255,7 +305,7 @@ fun AssistantApp() {
             }
         },
         floatingActionButton = {
-            if (selected in 1..5 && !showLiturgicalCalendar) {
+            if (selected in 1..5 && !showLiturgicalCalendar && !showRosary) {
                 FloatingActionButton(
                     onClick = { openEditor() },
                     containerColor = Wine,
@@ -273,6 +323,10 @@ fun AssistantApp() {
                     showLiturgicalCalendar = false
                     selected = returnSection
                 }
+            )
+            showRosary -> RosaryScreen(
+                modifier = Modifier.padding(padding),
+                onBack = { showRosary = false }
             )
             selected == 0 -> HomeScreen(
                 modifier = Modifier.padding(padding),
@@ -294,7 +348,8 @@ fun AssistantApp() {
                 onEdit = { openEditor(it) },
                 onDelete = { deleteEntry(it) },
                 onChange = { changeEntry(it) },
-                onOpenCalendar = { openLiturgicalCalendar() }
+                onOpenCalendar = { openLiturgicalCalendar() },
+                onOpenRosary = { showRosary = true }
             )
         }
     }
@@ -529,6 +584,157 @@ private fun ReminderPreferenceCard(
     }
 }
 
+
+@Composable
+private fun RosaryEntryCard(onClick: () -> Unit) {
+    val now = rememberRosaryClock()
+    val todaySet = suggestedMysterySet(now)
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = Wine),
+        shape = RoundedCornerShape(18.dp)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Text("SANTO TERÇO · SANTO ROSÁRIO", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
+            Text("Reze os mistérios de hoje", color = Ivory, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+            Text("Hoje: ${todaySet.name}", color = Ivory, fontSize = 15.sp)
+            Text("O VIRTUS identifica automaticamente o dia e o horário do seu dispositivo.", color = Ivory.copy(alpha = .78f), fontSize = 12.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Text("ABRIR ORAÇÃO  ›", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun rememberRosaryClock(): java.time.LocalDateTime {
+    var now by remember { mutableStateOf(java.time.LocalDateTime.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = java.time.LocalDateTime.now()
+            delay(60_000)
+        }
+    }
+    return now
+}
+
+@Composable
+private fun RosaryScreen(modifier: Modifier, onBack: () -> Unit) {
+    val now = rememberRosaryClock()
+    val todaySet = suggestedMysterySet(now)
+    var manualMystery by remember { mutableStateOf<String?>(null) }
+    var prayerStarted by remember { mutableStateOf(false) }
+    val activeSet = rosaryMysterySets.first { it.name == (manualMystery ?: todaySet.name) }
+    val greeting = when (now.hour) {
+        in 5..11 -> "Bom dia"
+        in 12..17 -> "Boa tarde"
+        else -> "Boa noite"
+    }
+    val dateLabel = now.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", java.util.Locale("pt", "BR")))
+        .replaceFirstChar { if (it.isLowerCase()) it.titlecase(java.util.Locale("pt", "BR")) else it.toString() }
+    val timeLabel = now.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 22.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) { Text("‹  Voltar para Fé e oração", color = Wine) }
+            Text("VIRTUS · VIDA ESPIRITUAL", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            Text("Santo Terço", color = Ink, fontSize = 29.sp, fontWeight = FontWeight.SemiBold)
+            Text("Santo Rosário", color = Wine, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        }
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = Wine), shape = RoundedCornerShape(20.dp)) {
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(greeting, color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(dateLabel, color = Ivory, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Text(timeLabel, color = Ivory, fontSize = 27.sp, fontWeight = FontWeight.Light)
+                    Text(if (manualMystery == null) "Mistérios indicados para hoje" else "Você escolheu outro conjunto de mistérios", color = Ivory.copy(alpha = .78f), fontSize = 12.sp)
+                    Text(todaySet.name, color = Gold, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+        item {
+            SectionHeading("Escolha os mistérios")
+            Text("O VIRTUS sugere os mistérios conforme o dia da semana. Você também pode escolher outro conjunto.", color = Ink.copy(alpha = .68f), fontSize = 12.sp)
+        }
+        items(rosaryMysterySets) { set ->
+            val selectedSet = set.name == activeSet.name
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable {
+                    manualMystery = if (set.name == todaySet.name) null else set.name
+                    prayerStarted = false
+                },
+                colors = CardDefaults.cardColors(containerColor = if (selectedSet) Wine else Paper),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Mistérios ${set.name}", color = if (selectedSet) Ivory else Ink, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            when (set.name) {
+                                "Gozosos" -> "Segunda-feira e sábado"
+                                "Dolorosos" -> "Terça-feira e sexta-feira"
+                                "Gloriosos" -> "Quarta-feira e domingo"
+                                else -> "Quinta-feira"
+                            },
+                            color = if (selectedSet) Ivory.copy(alpha = .75f) else Ink.copy(alpha = .62f),
+                            fontSize = 11.sp
+                        )
+                    }
+                    if (selectedSet) Text("SELECIONADO", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        item {
+            if (manualMystery != null) {
+                TextButton(onClick = { manualMystery = null; prayerStarted = false }) {
+                    Text("Usar os mistérios de hoje", color = Wine)
+                }
+            }
+            SectionHeading("Os cinco mistérios ${activeSet.name}")
+            activeSet.mysteries.forEachIndexed { index, mystery ->
+                Card(colors = CardDefaults.cardColors(containerColor = Paper), shape = RoundedCornerShape(14.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.Top) {
+                        Text("${index + 1}.", color = Gold, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(9.dp))
+                        Text(mystery, color = Ink, fontSize = 13.sp)
+                    }
+                }
+            }
+            Button(onClick = { prayerStarted = !prayerStarted }, modifier = Modifier.fillMaxWidth()) {
+                Text(if (prayerStarted) "Ocultar roteiro de oração" else "Iniciar roteiro do Terço")
+            }
+        }
+        if (prayerStarted) {
+            item {
+                SectionHeading("Roteiro de oração")
+                Text("Estrutura de recitação do Santo Terço. Os textos integrais das orações e meditações serão adicionados conforme o material de referência que estamos reunindo.", color = Ink.copy(alpha = .68f), fontSize = 12.sp)
+            }
+            item { RosaryStepCard("Orações iniciais", "Sinal da Cruz · Creio · Pai-Nosso · três Ave-Marias · Glória ao Pai") }
+            items(activeSet.mysteries) { mystery ->
+                RosaryStepCard("Contemplação", mystery + " — Pai-Nosso, dez Ave-Marias e Glória ao Pai.")
+            }
+            item { RosaryStepCard("Encerramento", "Salve-Rainha · Sinal da Cruz") }
+        }
+        item {
+            Text("Referências de organização: Canção Nova — Formação; Vatican News — Orações. Os textos integrais serão vinculados às fontes correspondentes.", color = Ink.copy(alpha = .52f), fontSize = 10.sp)
+        }
+    }
+}
+
+@Composable
+private fun RosaryStepCard(title: String, detail: String) {
+    Card(colors = CardDefaults.cardColors(containerColor = Paper), shape = RoundedCornerShape(14.dp)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, color = Wine, fontWeight = FontWeight.SemiBold)
+            Text(detail, color = Ink.copy(alpha = .72f), fontSize = 12.sp)
+        }
+    }
+}
+
 @Composable
 private fun EntrySectionScreen(
     modifier: Modifier,
@@ -539,7 +745,8 @@ private fun EntrySectionScreen(
     onEdit: (VirtusEntry) -> Unit,
     onDelete: (VirtusEntry) -> Unit,
     onChange: (VirtusEntry) -> Unit,
-    onOpenCalendar: () -> Unit
+    onOpenCalendar: () -> Unit,
+    onOpenRosary: () -> Unit
 ) {
     val title = when (section) {
         1 -> "Agenda"
@@ -584,6 +791,7 @@ private fun EntrySectionScreen(
                     }
                 }
             }
+            item { RosaryEntryCard(onClick = onOpenRosary) }
             item { LectioDivinaCard(context) }
             item { SectionHeading("Intenções de oração") }
         }
