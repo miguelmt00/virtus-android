@@ -414,6 +414,106 @@ private fun HomeScreen(
     }
 }
 
+
+@Composable
+private fun NotificationSettingsScreen(modifier: Modifier, context: Context) {
+    val prefs = remember(context) { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
+    var gospel by remember { mutableStateOf(prefs.getBoolean("notify_gospel", false)) }
+    var prayer by remember { mutableStateOf(prefs.getBoolean("notify_prayer", false)) }
+    var saint by remember { mutableStateOf(prefs.getBoolean("notify_saint", false)) }
+
+    fun configure(key: String, enabled: Boolean, title: String, message: String, hour: Int) {
+        prefs.edit().putBoolean(key, enabled).apply()
+        val manager = WorkManager.getInstance(context)
+        val name = "virtus_reminder_$key"
+        if (!enabled) {
+            manager.cancelUniqueWork(name)
+            return
+        }
+        val now = java.time.LocalTime.now()
+        var next = java.time.LocalTime.of(hour, 0)
+        if (!next.isAfter(now)) next = next.plusHours(24)
+        val delay = java.time.Duration.between(now, next).toMinutes().coerceAtLeast(1)
+        val request = PeriodicWorkRequestBuilder<VirtusReminderWorker>(24, TimeUnit.HOURS)
+            .setInitialDelay(delay, TimeUnit.MINUTES)
+            .setInputData(androidx.work.workDataOf("title" to title, "message" to message, "notification_id" to key.hashCode()))
+            .build()
+        manager.enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.UPDATE, request)
+    }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 22.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        item {
+            Text("VIRTUS · VIDA ESPIRITUAL", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.7.sp)
+            Text("Lembretes", color = Ink, fontSize = 29.sp, fontWeight = FontWeight.SemiBold)
+            Text("Pequenos convites para manter o coração voltado a Deus.", color = Ink.copy(alpha = .7f), fontSize = 14.sp)
+        }
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = Wine), shape = RoundedCornerShape(20.dp)) {
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("ORA ET LABORA", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Text("A constância também é uma forma de oração.", color = Ivory, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Ative apenas os avisos que ajudam sua rotina. Você pode alterá-los quando quiser.", color = Ivory.copy(alpha = .82f), fontSize = 13.sp)
+                }
+            }
+        }
+        item {
+            ReminderPreferenceCard("Evangelho do dia", "Uma pausa para acolher a Palavra.", "Todos os dias · 08:00", gospel) {
+                gospel = it
+                configure("notify_gospel", it, "Evangelho do dia", "Reserve um momento para ler e acolher a Palavra de Deus.", 8)
+            }
+        }
+        item {
+            ReminderPreferenceCard("Momento de oração", "Um convite ao silêncio e à presença de Cristo.", "Todos os dias · 12:00", prayer) {
+                prayer = it
+                configure("notify_prayer", it, "Momento de oração", "Faça uma pausa. Deus também o espera no silêncio.", 12)
+            }
+        }
+        item {
+            ReminderPreferenceCard("Santo do dia", "Conheça e peça a intercessão dos santos.", "Todos os dias · 18:00", saint) {
+                saint = it
+                configure("notify_saint", it, "Santo do dia", "Conheça o santo celebrado hoje e sua caminhada de fé.", 18)
+            }
+        }
+        item {
+            if (Build.VERSION.SDK_INT >= 33) {
+                Button(
+                    onClick = {
+                        val activity = context as? Activity
+                        if (activity != null) activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7301)
+                        else Toast.makeText(context, "Permita as notificações nas configurações do Android.", Toast.LENGTH_LONG).show()
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Permitir notificações no aparelho") }
+            }
+            Text("Os lembretes são programados neste aparelho. No Android 13 ou superior, é necessário autorizar as notificações.", color = Ink.copy(alpha = .58f), fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
+private fun ReminderPreferenceCard(
+    title: String,
+    description: String,
+    time: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Card(colors = CardDefaults.cardColors(containerColor = Paper), shape = RoundedCornerShape(18.dp)) {
+        Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, color = Ink, fontWeight = FontWeight.SemiBold)
+                Text(description, color = Ink.copy(alpha = .7f), fontSize = 12.sp)
+                Text(time, color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+            Switch(checked = checked, onCheckedChange = onCheckedChange)
+        }
+    }
+}
+
 @Composable
 private fun EntrySectionScreen(
     modifier: Modifier,
