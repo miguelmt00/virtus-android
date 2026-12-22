@@ -31,6 +31,16 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material3.Switch
+import android.Manifest
+import android.app.Activity
+import android.os.Build
+import android.widget.Toast
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -68,11 +78,11 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-private val Wine = Color(0xFF521F32)
+private val Wine = Color(0xFF142238)
 private val Gold = Color(0xFFC5A15B)
-private val Ivory = Color(0xFFF4EBDD)
-private val Ink = Color(0xFF30251F)
-private val Paper = Color(0xFFFFFCF6)
+private val Ivory = Color(0xFFECE5D6)
+private val Ink = Color(0xFF202A38)
+private val Paper = Color(0xFFF8F4EA)
 private const val PREFS_NAME = "virtus_local_data"
 
 private data class VirtusEntry(
@@ -215,14 +225,15 @@ fun AssistantApp() {
         saveEntries(context, currentKey(selected), list)
     }
 
-    val sections = listOf("Início", "Agenda", "Tarefas", "Leituras", "Projetos", "Fé")
+    val sections = listOf("Início", "Agenda", "Tarefas", "Leituras", "Projetos", "Fé", "Avisos")
     val icons = listOf(
         Icons.Default.Home,
         Icons.Default.CalendarMonth,
         Icons.Default.CheckCircle,
         Icons.Default.MenuBook,
         Icons.Default.Folder,
-        Icons.Default.Favorite
+        Icons.Default.Favorite,
+        Icons.Default.Notifications
     )
 
     Scaffold(
@@ -243,7 +254,7 @@ fun AssistantApp() {
             }
         },
         floatingActionButton = {
-            if (selected != 0 && !showLiturgicalCalendar) {
+            if (selected in 1..5 && !showLiturgicalCalendar) {
                 FloatingActionButton(
                     onClick = { openEditor() },
                     containerColor = Wine,
@@ -269,8 +280,10 @@ fun AssistantApp() {
                 readings = readings,
                 projects = projects,
                 onNavigate = { selected = it },
-                onOpenCalendar = { openLiturgicalCalendar() }
+                onOpenCalendar = { openLiturgicalCalendar() },
+                onOpenNotifications = { selected = 6 }
             )
+            selected == 6 -> NotificationSettingsScreen(modifier = Modifier.padding(padding), context = context)
             else -> EntrySectionScreen(
                 modifier = Modifier.padding(padding),
                 section = selected,
@@ -306,7 +319,8 @@ private fun HomeScreen(
     readings: List<VirtusEntry>,
     projects: List<VirtusEntry>,
     onNavigate: (Int) -> Unit,
-    onOpenCalendar: () -> Unit
+    onOpenCalendar: () -> Unit,
+    onOpenNotifications: () -> Unit
 ) {
     val pendingTasks = tasks.count { !it.done }
     val completedTasks = tasks.count { it.done }
@@ -319,20 +333,17 @@ private fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Text(
-                "SEU ESPAÇO PESSOAL",
-                color = Wine,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 2.sp
-            )
-            Spacer(Modifier.height(8.dp))
-            Text("Um dia com propósito.", color = Ink, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
-            Text(
-                "Organize suas atividades e cultive sua vida interior.",
-                color = Ink.copy(alpha = .72f),
-                fontSize = 14.sp
-            )
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("VIRTUS · ORDEM E PROPÓSITO", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.7.sp)
+                    Spacer(Modifier.height(7.dp))
+                    Text("Paz e bem.", color = Ink, fontSize = 29.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Que este dia seja vivido na presença de Deus.", color = Ink.copy(alpha = .72f), fontSize = 13.sp)
+                }
+                IconButton(onClick = onOpenNotifications) {
+                    Icon(Icons.Default.Notifications, contentDescription = "Notificações", tint = Wine, modifier = Modifier.size(25.dp))
+                }
+            }
         }
         item {
             Card(
