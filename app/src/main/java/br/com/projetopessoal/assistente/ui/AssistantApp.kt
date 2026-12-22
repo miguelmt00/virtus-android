@@ -1,6 +1,8 @@
 package br.com.projetopessoal.assistente.ui
 
 import android.content.Context
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -435,6 +437,9 @@ private fun NotificationSettingsScreen(modifier: Modifier, context: Context) {
 
     fun configure(key: String, enabled: Boolean, title: String, message: String, hour: Int) {
         prefs.edit().putBoolean(key, enabled).apply()
+        if (enabled && Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) (context as? Activity)?.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7301)
         val manager = WorkManager.getInstance(context)
         val name = "virtus_reminder_$key"
         if (!enabled) {
@@ -472,19 +477,19 @@ private fun NotificationSettingsScreen(modifier: Modifier, context: Context) {
             }
         }
         item {
-            ReminderPreferenceCard("Evangelho do dia", "Uma pausa para acolher a Palavra.", "Todos os dias · 08:00", gospel) {
+            ReminderPreferenceCard("Evangelho do dia", "Uma pausa para acolher a Palavra.", "Horário previsto · 08:00", gospel) {
                 gospel = it
                 configure("notify_gospel", it, "Evangelho do dia", "Reserve um momento para ler e acolher a Palavra de Deus.", 8)
             }
         }
         item {
-            ReminderPreferenceCard("Momento de oração", "Um convite ao silêncio e à presença de Cristo.", "Todos os dias · 12:00", prayer) {
+            ReminderPreferenceCard("Momento de oração", "Um convite ao silêncio e à presença de Cristo.", "Horário previsto · 12:00", prayer) {
                 prayer = it
                 configure("notify_prayer", it, "Momento de oração", "Faça uma pausa. Deus também o espera no silêncio.", 12)
             }
         }
         item {
-            ReminderPreferenceCard("Santo do dia", "Conheça e peça a intercessão dos santos.", "Todos os dias · 18:00", saint) {
+            ReminderPreferenceCard("Santo do dia", "Conheça e peça a intercessão dos santos.", "Horário previsto · 18:00", saint) {
                 saint = it
                 configure("notify_saint", it, "Santo do dia", "Conheça o santo celebrado hoje e sua caminhada de fé.", 18)
             }
@@ -500,7 +505,7 @@ private fun NotificationSettingsScreen(modifier: Modifier, context: Context) {
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Permitir notificações no aparelho") }
             }
-            Text("Os lembretes são programados neste aparelho. No Android 13 ou superior, é necessário autorizar as notificações.", color = Ink.copy(alpha = .58f), fontSize = 11.sp)
+            Text("Os lembretes são programados neste aparelho. Autorize as notificações quando o Android solicitar. O sistema pode variar alguns minutos o horário de entrega para economizar bateria.", color = Ink.copy(alpha = .58f), fontSize = 11.sp)
         }
     }
 }
