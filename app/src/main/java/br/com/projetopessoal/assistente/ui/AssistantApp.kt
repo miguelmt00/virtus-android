@@ -426,7 +426,7 @@ private fun HomeScreen(
         }
         item {
             Text(
-                "VIRTUS · versão 0.4.2 · organização pessoal e calendário litúrgico",
+                "VIRTUS · versão 0.5.0 · oração, leitura e calendário litúrgico",
                 color = Ink.copy(alpha = .45f),
                 fontSize = 11.sp,
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
