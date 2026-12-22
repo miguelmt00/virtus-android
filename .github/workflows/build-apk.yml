@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - feat/virtus-liturgical-calendar-05
 
 permissions:
   contents: read
