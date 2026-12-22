@@ -441,9 +441,9 @@ private fun NotificationSettingsScreen(modifier: Modifier, context: Context) {
             manager.cancelUniqueWork(name)
             return
         }
-        val now = java.time.LocalTime.now()
-        var next = java.time.LocalTime.of(hour, 0)
-        if (!next.isAfter(now)) next = next.plusHours(24)
+        val now = java.time.LocalDateTime.now()
+        var next = java.time.LocalDate.now().atTime(hour, 0)
+        if (!next.isAfter(now)) next = next.plusDays(1)
         val delay = java.time.Duration.between(now, next).toMinutes().coerceAtLeast(1)
         val request = PeriodicWorkRequestBuilder<VirtusReminderWorker>(24, TimeUnit.HOURS)
             .setInitialDelay(delay, TimeUnit.MINUTES)
