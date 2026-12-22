@@ -578,7 +578,7 @@ private fun liturgicalCycleLabel(date: LocalDate): String {
         1 -> "B"
         else -> "C"
     }
-    val weekdayCycle = if (startYear % 2 == 0) "II" else "I"
+    val weekdayCycle = if (date.year % 2 == 0) "II" else "I"
     return "Domingos: Ano $sundayCycle · Dias de semana: Ano $weekdayCycle"
 }
 
