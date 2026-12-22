@@ -28,6 +28,9 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -53,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
@@ -393,6 +398,7 @@ private val fixedCelebrations = listOf(
     FixedCelebration(12, 13, "Santa Luzia", "Memória", "Calendário Romano Geral", "Virgem e mártir de Siracusa, venerada desde a Antiguidade como testemunha de Cristo.", "Calendário Romano Geral"),
     FixedCelebration(12, 14, "São João da Cruz", "Memória", "Calendário Romano Geral", "Carmelita, doutor da Igreja e mestre da vida espiritual, escreveu sobre a purificação e a união com Deus.", "Calendário Romano Geral"),
     FixedCelebration(12, 21, "São Pedro Canísio", "Recordação hagiográfica", "Recordação ampliada", "Jesu­íta e doutor da Igreja, dedicou-se à catequese e à renovação da fé católica na Europa.", "Tradição jesuíta"),
+    FixedCelebration(12, 22, "Santa Francisca Xavier Cabrini", "Recordação hagiográfica", "Martirológio Romano · santo do dia", "Missionária italiana, fundadora das Missionárias do Sagrado Coração de Jesus e padroeira dos migrantes. Sua memória hagiográfica não altera o grau litúrgico da féria do Advento.", "Vatican News · Canção Nova · Arquidioceses do Brasil"),
     FixedCelebration(12, 23, "São João Câncio", "Recordação hagiográfica", "Recordação ampliada", "Sacerdote polonês, professor e exemplo de humildade, caridade e vida acadêmica.", "Tradição hagiográfica"),
     FixedCelebration(12, 25, "Natal do Senhor", "Solenidade", "Calendário Romano Geral", "A Igreja celebra o nascimento de Jesus Cristo, o Verbo eterno que se fez homem para nossa salvação.", "CNBB · Calendário 2026"),
     FixedCelebration(12, 26, "Santo Estêvão, primeiro mártir", "Festa", "Calendário Romano Geral", "Diácono da Igreja de Jerusalém, testemunhou Cristo até a morte e perdoou seus perseguidores.", "Calendário Romano Geral"),
@@ -528,22 +534,139 @@ private fun matchesLiturgicalFilter(event: LiturgicalEvent, filter: String): Boo
     else -> true
 }
 
+private fun adventStart(year: Int): LocalDate =
+    nextSundayOrSame(LocalDate.of(year, 11, 27))
+
+private fun epiphanyDate(year: Int): LocalDate =
+    nextSundayOrSame(LocalDate.of(year, 1, 2))
+
+private fun baptismOfLord(year: Int): LocalDate {
+    val epiphany = epiphanyDate(year)
+    return if (epiphany.dayOfMonth >= 7) epiphany.plusDays(1) else epiphany.plusDays(7)
+}
+
+private fun ashWednesday(year: Int): LocalDate = easterSunday(year).minusDays(46)
+
 private fun liturgicalSeason(date: LocalDate): String {
     val year = date.year
     val easter = easterSunday(year)
-    val ash = easter.minusDays(46)
     val holyThursday = easter.minusDays(3)
-    val advent = nextSundayOrSame(LocalDate.of(year, 11, 27))
-    val epiphany = nextSundayOrSame(LocalDate.of(year, 1, 2))
-    val baptism = if (epiphany.dayOfMonth >= 7) epiphany.plusDays(1) else epiphany.plusDays(7)
+    val advent = adventStart(year)
     return when {
         date.monthValue == 12 && date.dayOfMonth >= 25 -> "Tempo do Natal"
-        date.monthValue == 1 && date <= baptism -> "Tempo do Natal"
+        date.monthValue == 1 && date <= baptismOfLord(year) -> "Tempo do Natal"
         date >= advent && date < LocalDate.of(year, 12, 25) -> "Advento"
         date >= holyThursday && date < easter -> "Tríduo Pascal"
         date >= easter && date <= easter.plusDays(49) -> "Tempo Pascal"
-        date >= ash && date < holyThursday -> "Quaresma"
+        date >= ashWednesday(year) && date < holyThursday -> "Quaresma"
         else -> "Tempo Comum"
+    }
+}
+
+/** The liturgical year begins with the First Sunday of Advent, not on 1 January. */
+private fun liturgicalYearStart(date: LocalDate): Int =
+    if (date >= adventStart(date.year)) date.year else date.year - 1
+
+/**
+ * Sunday readings follow the A/B/C cycle. The 2025-26 liturgical year is A;
+ * 2026-27 is B; 2027-28 is C. Weekday readings alternate I/II.
+ */
+private fun liturgicalCycleLabel(date: LocalDate): String {
+    val startYear = liturgicalYearStart(date)
+    val sundayCycle = when (Math.floorMod(startYear - 2025, 3)) {
+        0 -> "A"
+        1 -> "B"
+        else -> "C"
+    }
+    val weekdayCycle = if (startYear % 2 == 0) "II" else "I"
+    return "Domingos: Ano $sundayCycle · Dias de semana: Ano $weekdayCycle"
+}
+
+private fun ordinalWeek(number: Int): String = "${number}ª"
+
+private fun ordinaryTimeWeek(date: LocalDate): Int {
+    val baptism = baptismOfLord(date.year)
+    val ash = ashWednesday(date.year)
+    if (date < ash) {
+        val firstWeekday = baptism.plusDays(1)
+        val elapsed = ChronoUnit.DAYS.between(firstWeekday, date).toInt().coerceAtLeast(0)
+        val week = elapsed / 7 + 1
+        return (week + if (date.dayOfWeek == DayOfWeek.SUNDAY) 1 else 0).coerceIn(1, 34)
+    }
+
+    val christTheKing = adventStart(date.year).minusDays(7)
+    val currentSunday = date.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))
+    val weeksRemaining = (ChronoUnit.DAYS.between(currentSunday, christTheKing).toInt() / 7).coerceAtLeast(0)
+    return (34 - weeksRemaining).coerceIn(1, 34)
+}
+
+private fun liturgicalWeekLabel(date: LocalDate): String {
+    val season = liturgicalSeason(date)
+    val year = date.year
+    return when (season) {
+        "Advento" -> {
+            val week = (ChronoUnit.DAYS.between(adventStart(year), date).toInt() / 7 + 1).coerceIn(1, 4)
+            "${ordinalWeek(week)} semana do Advento"
+        }
+        "Quaresma" -> {
+            val week = (ChronoUnit.DAYS.between(ashWednesday(year), date).toInt() / 7 + 1).coerceIn(1, 6)
+            "${ordinalWeek(week)} semana da Quaresma"
+        }
+        "Tríduo Pascal" -> "Tríduo Pascal"
+        "Tempo Pascal" -> {
+            val week = (ChronoUnit.DAYS.between(easterSunday(year), date).toInt() / 7 + 1).coerceIn(1, 7)
+            "${ordinalWeek(week)} semana do Tempo Pascal"
+        }
+        "Tempo do Natal" -> {
+            val isOctave = (date.monthValue == 12 && date.dayOfMonth >= 25) ||
+                (date.monthValue == 1 && date.dayOfMonth == 1)
+            if (isOctave) "Oitava do Natal" else "Tempo do Natal"
+        }
+        else -> "${ordinalWeek(ordinaryTimeWeek(date))} semana do Tempo Comum"
+    }
+}
+
+private fun liturgicalColorInfo(date: LocalDate): Pair<String, Color> {
+    val year = date.year
+    val easter = easterSunday(year)
+    val palmSunday = easter.minusDays(7)
+    val holyThursday = easter.minusDays(3)
+    val goodFriday = easter.minusDays(2)
+    val pentecost = easter.plusDays(49)
+    val advent = adventStart(year)
+    val thirdSundayAdvent = advent.plusDays(14)
+    val fourthSundayLent = easter.minusDays(21)
+    val season = liturgicalSeason(date)
+
+    if (date == palmSunday || date == goodFriday || date == pentecost) {
+        return "Vermelho" to Color(0xFFB3261E)
+    }
+    if (date == thirdSundayAdvent || date == fourthSundayLent) {
+        return "Rosa (facultativo)" to Color(0xFFD79AA8)
+    }
+
+    val principalCelebration = buildLiturgicalEvents(year).firstOrNull {
+        it.date == date && (it.rank.contains("Solenidade") || it.rank == "Festa" || it.rank == "Memória")
+    }
+    if (principalCelebration != null) {
+        val isMartyr = principalCelebration.title.contains("mártir", ignoreCase = true) ||
+            principalCelebration.description.contains("mártir", ignoreCase = true)
+        return if (isMartyr) {
+            "Vermelho" to Color(0xFFB3261E)
+        } else {
+            "Branco" to Color(0xFFF7F1E3)
+        }
+    }
+
+    return when (season) {
+        "Advento", "Quaresma" -> "Roxo" to Color(0xFF76518C)
+        "Tríduo Pascal" -> when (date) {
+            holyThursday -> "Branco (Missa da Ceia)" to Color(0xFFF7F1E3)
+            goodFriday -> "Vermelho" to Color(0xFFB3261E)
+            else -> "Branco (Vigília Pascal)" to Color(0xFFF7F1E3)
+        }
+        "Tempo do Natal", "Tempo Pascal" -> "Branco" to Color(0xFFF7F1E3)
+        else -> "Verde" to Color(0xFF477A52)
     }
 }
 
@@ -556,6 +679,7 @@ internal fun LiturgicalCalendarScreen(
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var search by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("Tudo") }
+    var activePage by remember { mutableStateOf<String?>(null) }
     val events = remember(month.year) { buildLiturgicalEvents(month.year) }
     val eventsByDate = remember(events) { events.groupBy { it.date } }
     val monthEvents = remember(events, month) { events.filter { YearMonth.from(it.date) == month } }
@@ -580,7 +704,22 @@ internal fun LiturgicalCalendarScreen(
     val selectedEvents = eventsByDate[selectedDate].orEmpty().filter { matchesLiturgicalFilter(it, filter) }
     val filteredMonthEvents = monthEvents.filter { matchesLiturgicalFilter(it, filter) }
 
-    Scaffold(containerColor = CalendarIvory) { scaffoldPadding ->
+    if (activePage != null) {
+        val saintPage = activePage == "saint"
+        val sourceUrl = if (saintPage) {
+            "https://www.vaticannews.va/pt/santo-do-dia/${selectedDate.monthValue.toString().padStart(2, '0')}/${selectedDate.dayOfMonth.toString().padStart(2, '0')}.html"
+        } else {
+            "https://a12.com/deusconosco/$selectedDate/"
+        }
+        DailyLiturgyWebPage(
+            title = if (saintPage) "Santo do dia" else "Liturgia diária",
+            selectedDate = selectedDate,
+            url = sourceUrl,
+            isSaintPage = saintPage,
+            onBack = { activePage = null }
+        )
+    } else {
+        Scaffold(containerColor = CalendarIvory) { scaffoldPadding ->
         LazyColumn(
             modifier = modifier.fillMaxSize().padding(scaffoldPadding),
             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
@@ -602,8 +741,14 @@ internal fun LiturgicalCalendarScreen(
                 Card(colors = CardDefaults.cardColors(containerColor = CalendarWine), shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text("TEMPO LITÚRGICO DESTA DATA", color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-                        Text(liturgicalSeason(selectedDate), color = CalendarIvory, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                        Text("A liturgia nos conduz pelo mistério de Cristo ao longo do ano.", color = CalendarIvory.copy(alpha = .82f), fontSize = 12.sp)
+                        Text(liturgicalWeekLabel(selectedDate), color = CalendarIvory, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                        val colourInfo = liturgicalColorInfo(selectedDate)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Box(Modifier.size(10.dp).clip(CircleShape).background(colourInfo.second))
+                            Text("Cor litúrgica: ${colourInfo.first}", color = CalendarIvory.copy(alpha = .9f), fontSize = 12.sp)
+                        }
+                        Text(liturgicalCycleLabel(selectedDate), color = CalendarIvory.copy(alpha = .82f), fontSize = 11.sp)
+                        Text("O Ano Litúrgico começa no Advento e organiza a celebração do mistério de Cristo.", color = CalendarIvory.copy(alpha = .82f), fontSize = 12.sp)
                     }
                 }
             }
@@ -722,8 +867,20 @@ internal fun LiturgicalCalendarScreen(
                         Text("${selectedEvents.size} celebração(ões) ou recordação(ões) cadastrada(s)", color = CalendarMuted, fontSize = 11.sp)
                     }
                 }
+                item {
+                    SaintOfDayCard(
+                        date = selectedDate,
+                        onOpen = { activePage = "saint" }
+                    )
+                }
+                item {
+                    DailyLiturgyGuideCard(
+                        date = selectedDate,
+                        onOpenCompleteLiturgy = { activePage = "liturgy" }
+                    )
+                }
                 if (selectedEvents.isEmpty()) {
-                    item { CalendarEmptyCard("Nenhuma celebração cadastrada nesta base para esta data", "Isso não significa que não haja santos recordados neste dia. A base está sendo ampliada e o calendário próprio de cada diocese também pode acrescentar celebrações.") }
+                    item { CalendarEmptyCard("Nenhuma celebração oficial ou recordação local cadastrada nesta base para esta data", "Consulte também o Santo do Dia: a página traz a memória hagiográfica, imagem e breve vida do santo, sem confundir essa recordação com o grau litúrgico da Missa.") }
                 } else {
                     items(selectedEvents, key = { "selected-${it.date}-${it.title}" }) { event ->
                         LiturgicalEventCard(event = event)
@@ -750,6 +907,108 @@ internal fun LiturgicalCalendarScreen(
                 }
             }
             item { Spacer(Modifier.height(8.dp)) }
+        }
+    }
+    }
+}
+
+@Composable
+private fun SaintOfDayCard(
+    date: LocalDate,
+    onOpen: () -> Unit
+) {
+    val context = LocalContext.current
+    val locale = Locale("pt", "BR")
+    val dateLabel = date.format(java.time.format.DateTimeFormatter.ofPattern("d 'de' MMMM", locale))
+    Card(colors = CardDefaults.cardColors(containerColor = CalendarPaper), shape = RoundedCornerShape(18.dp)) {
+        Column(
+            Modifier.fillMaxWidth().padding(15.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            Text("SANTO DO DIA", color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+            Text("Santos e testemunhos de santidade · $dateLabel", color = CalendarInk, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                "Consulte a imagem, a biografia breve e a memória hagiográfica correspondente a esta data. O santo do dia é apresentado separadamente do grau litúrgico celebrado na Missa.",
+                color = CalendarInk.copy(alpha = .76f),
+                fontSize = 12.sp
+            )
+            Button(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
+                Text("Ver imagem e história do santo")
+            }
+            TextButton(
+                onClick = { openExternal(context, "https://santo.cancaonova.com/santos/") },
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text("Consultar também a Canção Nova")
+            }
+        }
+    }
+}
+
+@Composable
+private fun DailyLiturgyGuideCard(
+    date: LocalDate,
+    onOpenCompleteLiturgy: () -> Unit
+) {
+    val context = LocalContext.current
+    val steps = listOf(
+        "Preparar o coração: faça o sinal da Cruz e peça a luz do Espírito Santo.",
+        "Primeira leitura: leia com atenção e perceba o que Deus comunica ao seu povo.",
+        "Salmo responsorial: reze a resposta e transforme-a em oração.",
+        "Segunda leitura: acompanhe-a quando estiver prevista para a celebração do dia.",
+        "Evangelho: leia devagar, reconheça a presença de Cristo e acolha sua Palavra.",
+        "Silêncio e resposta: medite, converse com Deus e escolha um propósito concreto."
+    )
+    var completed by remember(date) { mutableStateOf(emptySet<Int>()) }
+    val progress = completed.size.toFloat() / steps.size.toFloat()
+
+    Card(colors = CardDefaults.cardColors(containerColor = CalendarPaper), shape = RoundedCornerShape(18.dp)) {
+        Column(
+            Modifier.fillMaxWidth().padding(15.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("LITURGIA DIÁRIA", color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+            Text("Reze com a Igreja neste dia", color = CalendarInk, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                "Acompanhe a primeira leitura, o salmo, a segunda leitura quando houver e o Evangelho. A página diária também informa a cor e a celebração do dia.",
+                color = CalendarInk.copy(alpha = .76f),
+                fontSize = 12.sp
+            )
+            Text("${completed.size} de ${steps.size} etapas concluídas", color = CalendarWine, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
+            steps.forEachIndexed { index, step ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(
+                        checked = index in completed,
+                        onCheckedChange = { checked ->
+                            completed = if (checked) completed + index else completed - index
+                        }
+                    )
+                    Text(step, color = CalendarInk, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                }
+            }
+            Button(onClick = onOpenCompleteLiturgy, modifier = Modifier.fillMaxWidth()) {
+                Text("Abrir leituras completas de $date")
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                TextButton(onClick = {
+                    openExternal(context, "https://liturgia.cancaonova.com/pb/liturgia/")
+                }) { Text("Canção Nova") }
+                TextButton(onClick = {
+                    openAppOrStore(context, "com.capelaapp", "https://play.google.com/store/apps/details?id=com.capelaapp")
+                }) { Text("Capela · MBC") }
+                TextButton(onClick = {
+                    openAppOrStore(context, "com.cancaonova.liturgia", "https://play.google.com/store/apps/details?id=com.cancaonova.liturgia")
+                }) { Text("App Canção Nova") }
+            }
+            Text(
+                "As leituras completas são abertas nas fontes. O VIRTUS não copia versões bíblicas protegidas para uma base fixa; assim o conteúdo pode acompanhar a atualização diária dos editores.",
+                color = CalendarMuted,
+                fontSize = 10.sp
+            )
         }
     }
 }
