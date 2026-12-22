@@ -82,7 +82,9 @@ private data class VirtusEntry(
     val date: String = "",
     val time: String = "",
     val done: Boolean = false,
-    val progress: Int = 0
+    val progress: Int = 0,
+    val totalPages: Int = 0,
+    val currentPage: Int = 0
 )
 
 private fun loadEntries(context: Context, key: String): List<VirtusEntry> {
@@ -101,7 +103,9 @@ private fun loadEntries(context: Context, key: String): List<VirtusEntry> {
                         date = item.optString("date", ""),
                         time = item.optString("time", ""),
                         done = item.optBoolean("done", false),
-                        progress = item.optInt("progress", 0).coerceIn(0, 100)
+                        progress = item.optInt("progress", 0).coerceIn(0, 100),
+                        totalPages = item.optInt("totalPages", 0).coerceAtLeast(0),
+                        currentPage = item.optInt("currentPage", 0).coerceAtLeast(0)
                     )
                 )
             }
@@ -123,6 +127,8 @@ private fun saveEntries(context: Context, key: String, entries: List<VirtusEntry
                 .put("time", entry.time)
                 .put("done", entry.done)
                 .put("progress", entry.progress)
+                .put("totalPages", entry.totalPages)
+                .put("currentPage", entry.currentPage)
         )
     }
     context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -134,6 +140,8 @@ fun AssistantApp() {
     val context = LocalContext.current
     var selected by remember { mutableIntStateOf(0) }
     var showLiturgicalCalendar by remember { mutableStateOf(false) }
+    var showRosaryGuide by remember { mutableStateOf(false) }
+    var showReminderSettings by remember { mutableStateOf(false) }
     var returnSection by remember { mutableIntStateOf(0) }
 
     fun openLiturgicalCalendar() {
@@ -262,6 +270,14 @@ fun AssistantApp() {
                     selected = returnSection
                 }
             )
+            showRosaryGuide -> RosaryGuideScreen(
+                modifier = Modifier.padding(padding),
+                onBack = { showRosaryGuide = false }
+            )
+            showReminderSettings -> ReminderSettingsScreen(
+                modifier = Modifier.padding(padding),
+                onBack = { showReminderSettings = false }
+            )
             selected == 0 -> HomeScreen(
                 modifier = Modifier.padding(padding),
                 agenda = agenda,
@@ -280,7 +296,9 @@ fun AssistantApp() {
                 onEdit = { openEditor(it) },
                 onDelete = { deleteEntry(it) },
                 onChange = { changeEntry(it) },
-                onOpenCalendar = { openLiturgicalCalendar() }
+                onOpenCalendar = { openLiturgicalCalendar() },
+                onOpenRosary = { showRosaryGuide = true },
+                onOpenReminders = { showReminderSettings = true }
             )
         }
     }
@@ -334,6 +352,7 @@ private fun HomeScreen(
                 fontSize = 14.sp
             )
         }
+        item { HomeDailyLiturgyCard(onOpenCalendar = onOpenCalendar) }
         item {
             Card(
                 modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenCalendar),
@@ -424,7 +443,9 @@ private fun EntrySectionScreen(
     onEdit: (VirtusEntry) -> Unit,
     onDelete: (VirtusEntry) -> Unit,
     onChange: (VirtusEntry) -> Unit,
-    onOpenCalendar: () -> Unit
+    onOpenCalendar: () -> Unit,
+    onOpenRosary: () -> Unit,
+    onOpenReminders: () -> Unit
 ) {
     val title = when (section) {
         1 -> "Agenda"
@@ -469,6 +490,8 @@ private fun EntrySectionScreen(
                     }
                 }
             }
+            item { RosaryFeatureCard(onClick = onOpenRosary) }
+            item { ReminderFeatureCard(onClick = onOpenReminders) }
             item { LectioDivinaCard(context) }
             item { SectionHeading("Intenções de oração") }
         }
@@ -561,8 +584,11 @@ private fun EntryCard(
                     if (dateTime.isNotBlank()) Text(dateTime, color = Wine, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 } else if (section == 2 && entry.date.isNotBlank()) {
                     Text("Prazo: ${entry.date}", color = Wine, fontSize = 12.sp)
-                } else if (section == 3 && entry.date.isNotBlank()) {
-                    Text("Meta: ${entry.date}", color = Wine, fontSize = 12.sp)
+                } else if (section == 3) {
+                    val total = entry.totalPages
+                    val current = entry.currentPage.coerceIn(0, total.coerceAtLeast(0))
+                    if (total > 0) Text("Página $current de $total", color = Wine, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    if (entry.date.isNotBlank()) Text("Meta: ${entry.date}", color = Ink.copy(alpha = .62f), fontSize = 11.sp)
                 } else if (section == 4) {
                     Text(if (entry.done) "Concluído" else "Em andamento", color = Wine, fontSize = 12.sp)
                 }
@@ -570,14 +596,15 @@ private fun EntryCard(
                     Text(entry.description, color = Ink.copy(alpha = .68f), fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
                 if (section == 3) {
+                    val calculatedProgress = if (entry.totalPages > 0) ((entry.currentPage.coerceIn(0, entry.totalPages) * 100f) / entry.totalPages).toInt() else entry.progress
                     Spacer(Modifier.height(5.dp))
                     LinearProgressIndicator(
-                        progress = entry.progress / 100f,
+                        progress = calculatedProgress / 100f,
                         modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
                         color = Wine,
                         trackColor = Ivory
                     )
-                    Text("${entry.progress}% concluído", color = Ink.copy(alpha = .65f), fontSize = 11.sp)
+                    Text("$calculatedProgress% lido", color = Ink.copy(alpha = .65f), fontSize = 11.sp)
                 }
             }
             IconButton(onClick = onEdit) {
@@ -601,12 +628,16 @@ private fun EntryEditorDialog(
     var description by remember(initial?.id) { mutableStateOf(initial?.description.orEmpty()) }
     var date by remember(initial?.id) { mutableStateOf(initial?.date.orEmpty()) }
     var time by remember(initial?.id) { mutableStateOf(initial?.time.orEmpty()) }
-    var progress by remember(initial?.id) { mutableIntStateOf(initial?.progress ?: 0) }
+    var totalPages by remember(initial?.id) { mutableStateOf(initial?.totalPages?.takeIf { it > 0 }?.toString().orEmpty()) }
+    var currentPage by remember(initial?.id) { mutableStateOf(initial?.currentPage?.toString() ?: "0") }
+    val total = totalPages.toIntOrNull()?.coerceAtLeast(0) ?: 0
+    val current = currentPage.toIntOrNull()?.coerceAtLeast(0) ?: 0
+    val calculatedProgress = if (total > 0) ((current.coerceAtMost(total) * 100f) / total).toInt() else 0
 
     val titleLabel = when (section) {
         1 -> "Nome do compromisso"
         2 -> "Nome da tarefa"
-        3 -> "Livro ou material"
+        3 -> "Título do livro"
         4 -> "Nome do projeto"
         else -> "Intenção de oração"
     }
@@ -659,6 +690,32 @@ private fun EntryEditorDialog(
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
+                if (section == 3) {
+                    OutlinedTextField(
+                        value = totalPages,
+                        onValueChange = { totalPages = it.filter(Char::isDigit).take(6) },
+                        label = { Text("Total de páginas") },
+                        placeholder = { Text("Ex.: 320") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = currentPage,
+                        onValueChange = { currentPage = it.filter(Char::isDigit).take(6) },
+                        label = { Text("Última página lida") },
+                        placeholder = { Text("Ex.: 45") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (total > 0 && current <= total) {
+                        Text("$calculatedProgress% lido · página $current de $total", color = Wine, fontWeight = FontWeight.SemiBold)
+                        LinearProgressIndicator(progress = calculatedProgress / 100f, modifier = Modifier.fillMaxWidth(), color = Wine, trackColor = Ivory)
+                    } else if (total > 0 && current > total) {
+                        Text("A página lida não pode ser maior que o total do livro.", color = Wine, fontSize = 12.sp)
+                    } else {
+                        Text("Informe o total de páginas para calcular seu progresso automaticamente.", color = Ink.copy(alpha = .65f), fontSize = 11.sp)
+                    }
+                }
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
@@ -666,14 +723,6 @@ private fun EntryEditorDialog(
                     minLines = 2,
                     modifier = Modifier.fillMaxWidth()
                 )
-                if (section == 3) {
-                    Text("Progresso da leitura: $progress%", color = Wine, fontWeight = FontWeight.Medium)
-                    Slider(
-                        value = progress.toFloat(),
-                        onValueChange = { progress = it.toInt().coerceIn(0, 100) },
-                        valueRange = 0f..100f
-                    )
-                }
             }
         },
         confirmButton = {
@@ -687,15 +736,68 @@ private fun EntryEditorDialog(
                             date = date.trim(),
                             time = time.trim(),
                             done = initial?.done ?: false,
-                            progress = progress
+                            progress = if (section == 3) calculatedProgress else initial?.progress ?: 0,
+                            totalPages = if (section == 3) total else initial?.totalPages ?: 0,
+                            currentPage = if (section == 3) current.coerceAtMost(total) else initial?.currentPage ?: 0
                         )
                     )
                 },
-                enabled = title.isNotBlank()
+                enabled = title.isNotBlank() && (section != 3 || (total > 0 && current in 0..total))
             ) { Text("Salvar") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } }
     )
+}
+
+@Composable
+private fun HomeDailyLiturgyCard(onOpenCalendar: () -> Unit) {
+    val today = java.time.LocalDate.now()
+    val locale = java.util.Locale("pt", "BR")
+    val date = today.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", locale))
+        .replaceFirstChar { it.titlecase(locale) }
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenCalendar),
+        colors = CardDefaults.cardColors(containerColor = Wine),
+        shape = RoundedCornerShape(20.dp)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Text("LITURGIA DIÁRIA", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            Text(date, color = Ivory.copy(alpha = .85f), fontSize = 12.sp)
+            Text("A Palavra de Deus para hoje", color = Ivory, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            Text("Leituras da Missa, Evangelho, cor litúrgica e santo do dia.", color = Ivory.copy(alpha = .82f), fontSize = 12.sp)
+            Text("Abrir liturgia e calendário  ›", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+private fun RosaryFeatureCard(onClick: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = Wine), shape = RoundedCornerShape(18.dp)) {
+        Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.Favorite, contentDescription = null, tint = Gold, modifier = Modifier.size(27.dp))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("Santo Terço guiado", color = Ivory, fontWeight = FontWeight.SemiBold)
+                Text("Mistérios do dia e acompanhamento de cada oração.", color = Ivory.copy(alpha = .82f), fontSize = 11.sp)
+            }
+            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Gold)
+        }
+    }
+}
+
+@Composable
+private fun ReminderFeatureCard(onClick: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = Paper), shape = RoundedCornerShape(18.dp)) {
+        Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.NotificationsActive, contentDescription = null, tint = Wine, modifier = Modifier.size(27.dp))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("Lembretes espirituais", color = Wine, fontWeight = FontWeight.SemiBold)
+                Text("Configure horários e mensagens para cada momento.", color = Ink.copy(alpha = .72f), fontSize = 11.sp)
+            }
+            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Wine)
+        }
+    }
 }
 
 @Composable
