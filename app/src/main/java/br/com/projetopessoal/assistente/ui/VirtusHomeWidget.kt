@@ -1,32 +1,29 @@
 package br.com.projetopessoal.assistente.ui
 
 import android.content.Context
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.glance.Button
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
-import androidx.glance.appwidget.action.ActionParameters
+import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionStartActivity
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
-import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
-import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
-import androidx.glance.layout.defaultWeight
 import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
-import androidx.glance.material3.Button
-import androidx.glance.material3.GlanceTheme
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import androidx.glance.unit.dp
 import br.com.projetopessoal.assistente.MainActivity
 import java.time.LocalDate
 import java.time.LocalTime
@@ -47,40 +44,43 @@ class VirtusHomeWidget : GlanceAppWidget() {
                 DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", Locale("pt", "BR"))
             ).replaceFirstChar { it.uppercase(Locale("pt", "BR")) }
 
-            GlanceTheme {
-                Column(
-                    modifier = GlanceModifier.fillMaxSize()
-                        .background(ColorProvider(0xFF521F32))
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.Vertical.CenterVertically
-                ) {
-                    Text(greeting.uppercase(Locale("pt", "BR")), style = TextStyle(color = ColorProvider(0xFFC5A15B)))
-                    Text("Um dia com propósito.", style = TextStyle(color = ColorProvider(0xFFF4EBDD)))
-                    Text(date, style = TextStyle(color = ColorProvider(0xFFE8DCCB)))
-                    Spacer(GlanceModifier.height(8.dp))
-                    Row(
-                        modifier = GlanceModifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.Vertical.CenterVertically
-                    ) {
-                        Column(modifier = GlanceModifier.defaultWeight()) {
-                            Text(
-                                if (progress.currentStreak == 0) "Sua caminhada começa hoje"
-                                else "${progress.currentStreak} ${if (progress.currentStreak == 1) "dia" else "dias"} de constância",
-                                style = TextStyle(color = ColorProvider(0xFFF4EBDD))
-                            )
-                            Text(
-                                "Nesta semana: ${progress.daysThisWeek}/7 dias",
-                                style = TextStyle(color = ColorProvider(0xFFE8DCCB))
-                            )
-                        }
-                        Button(text = "Abrir", onClick = actionStartActivity<MainActivity>())
-                    }
-                    Button(
-                        text = if (progress.checkedInToday) "Momento de hoje registrado" else "Registrar oração",
-                        onClick = actionRunCallback<RegisterPrayerFromWidget>(),
-                        enabled = !progress.checkedInToday
-                    )
-                }
+            Column(
+                modifier = GlanceModifier.fillMaxSize()
+                    .background(ColorProvider(Color(0xFF521F32)))
+                    .padding(16.dp),
+                verticalAlignment = Alignment.Vertical.CenterVertically
+            ) {
+                Text(
+                    text = greeting.uppercase(Locale("pt", "BR")),
+                    style = TextStyle(color = ColorProvider(Color(0xFFC5A15B)))
+                )
+                Text(
+                    text = "Um dia com propósito.",
+                    style = TextStyle(color = ColorProvider(Color(0xFFF4EBDD)))
+                )
+                Text(
+                    text = date,
+                    style = TextStyle(color = ColorProvider(Color(0xFFE8DCCB)))
+                )
+                Spacer(GlanceModifier.height(8.dp))
+                Text(
+                    text = if (progress.currentStreak == 0) "Sua caminhada começa hoje"
+                    else "${progress.currentStreak} ${if (progress.currentStreak == 1) "dia" else "dias"} de constância",
+                    style = TextStyle(color = ColorProvider(Color(0xFFF4EBDD)))
+                )
+                Text(
+                    text = "Nesta semana: ${progress.daysThisWeek}/7 dias",
+                    style = TextStyle(color = ColorProvider(Color(0xFFE8DCCB)))
+                )
+                Button(
+                    text = "Abrir VIRTUS",
+                    onClick = actionStartActivity<MainActivity>()
+                )
+                Button(
+                    text = if (progress.checkedInToday) "Momento de hoje registrado" else "Registrar oração",
+                    onClick = actionRunCallback<RegisterPrayerFromWidget>(),
+                    enabled = !progress.checkedInToday
+                )
             }
         }
     }
