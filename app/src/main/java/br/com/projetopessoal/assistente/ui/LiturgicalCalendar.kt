@@ -87,6 +87,151 @@ private data class FixedCelebration(
     val source: String
 )
 
+private data class CanonizationWitness(
+    val name: String,
+    val status: String,
+    val referenceDate: String,
+    val description: String,
+    val source: String,
+    val sourceUrl: String
+)
+
+/**
+ * Verified examples for devotional and educational reference.
+ * Cause status is kept separate from liturgical rank: a person listed here
+ * does not automatically have a universal or local liturgical celebration.
+ */
+private val canonizationWitnesses = listOf(
+    CanonizationWitness(
+        "Bem-aventurada Lindalva Justo de Oliveira",
+        "Beata",
+        "Memória litúrgica local · 7 de janeiro",
+        "Filha da Caridade, serviu idosos em situação de pobreza no Abrigo Dom Pedro II, em Salvador. Foi beatificada como mártir em 2 de dezembro de 2007.",
+        "CNBB",
+        "https://www.cnbb.org.br/lindalva-martir-baiana/"
+    ),
+    CanonizationWitness(
+        "Bem-aventurada Nhá Chica (Francisca de Paula de Jesus)",
+        "Beata",
+        "Recordação hagiográfica · 14 de junho",
+        "Leiga mineira de Baependi, viveu na simplicidade, na oração e no acolhimento de quem a procurava. Foi beatificada em 4 de maio de 2013.",
+        "CNBB",
+        "https://www.cnbb.org.br/nota-oficial-da-cnbb-sobre-a-beatificacao-de-nha-chica/"
+    ),
+    CanonizationWitness(
+        "Bem-aventurada Albertina Berkenbrock",
+        "Beata",
+        "Recordação hagiográfica · 15 de junho",
+        "Jovem leiga de Imaruí, em Santa Catarina, lembrada por sua fé, simplicidade e coragem. Foi beatificada em 20 de outubro de 2007.",
+        "Arquidiocese de Belo Horizonte",
+        "https://arquidiocesebh.org.br/para-sua-fe/o-santo-do-dia/beata-albertina-berkenbrock/"
+    ),
+    CanonizationWitness(
+        "Bem-aventurada Maria Romero Meneses",
+        "Beata",
+        "Recordação hagiográfica · 7 de julho",
+        "Religiosa salesiana, dedicou sua vida à educação cristã e a iniciativas de assistência aos pobres, especialmente mulheres e famílias.",
+        "Arquidiocese de Belo Horizonte",
+        "https://arquidiocesebh.org.br/para-sua-fe/o-santo-do-dia/"
+    ),
+    CanonizationWitness(
+        "Bem-aventurado Pedro Vigne",
+        "Beato",
+        "Recordação hagiográfica · 8 de julho",
+        "Sacerdote francês e missionário, dedicou-se à pregação, à catequese e à devoção eucarística; fundou a Congregação das Irmãs do Santíssimo Sacramento.",
+        "Arquidiocese de Belo Horizonte",
+        "https://arquidiocesebh.org.br/para-sua-fe/o-santo-do-dia/"
+    ),
+    CanonizationWitness(
+        "Bem-aventurado Inácio de Azevedo e 39 companheiros mártires",
+        "Beatos",
+        "Próprio do Brasil · 17 de julho",
+        "Jesuítas mortos durante a viagem missionária rumo ao Brasil em 1570. Foram beatificados em 1854; sua celebração integra o Próprio do Brasil.",
+        "CNBB · Calendário Próprio do Brasil",
+        "https://www.cnbb.org.br/missal-romano-calendario-proprio-dos-santos-brasil/"
+    ),
+    CanonizationWitness(
+        "Bem-aventurada Ingrid da Suécia",
+        "Beata",
+        "Recordação hagiográfica · 2 de setembro",
+        "Religiosa dominicana sueca do século XIII, lembrada pela vida de oração e pela fundação de uma comunidade contemplativa em Skänninge.",
+        "Arquidiocese de Belo Horizonte",
+        "https://arquidiocesebh.org.br/para-sua-fe/o-santo-do-dia/"
+    ),
+    CanonizationWitness(
+        "Bem-aventurado Frederico Ozanam",
+        "Beato",
+        "Recordação hagiográfica · 8 de setembro",
+        "Leigo, professor e pai de família francês, foi um dos fundadores da Sociedade de São Vicente de Paulo e dedicou-se ao serviço dos pobres. Foi beatificado em 1997.",
+        "Santa Sé · Vatican.va",
+        "https://www.vatican.va/content/john-paul-ii/en/homilies/1997/documents/hf_jp-ii_hom_19970822_paris-ozanam.html"
+    ),
+    CanonizationWitness(
+        "Bem-aventurada Alexandrina Maria da Costa",
+        "Beata",
+        "Recordação hagiográfica · 13 de outubro",
+        "Leiga portuguesa ligada à União dos Cooperadores Salesianos, ofereceu sua vida de oração e sofrimento pela Igreja. Foi beatificada em 25 de abril de 2004.",
+        "Santa Sé · Vatican.va",
+        "https://www.vatican.va/news_services/liturgy/saints/ns_lit_doc_20040425_da-costa_po.html"
+    ),
+    CanonizationWitness(
+        "Venerável José Antônio Maria Ibiapina",
+        "Venerável",
+        "Virtudes heroicas reconhecidas · 28 de março de 2025",
+        "Sacerdote cearense conhecido como peregrino da caridade. Deixou a carreira jurídica para servir comunidades pobres do Nordeste, promovendo assistência, educação e formação cristã.",
+        "Dicastério para as Causas dos Santos",
+        "https://www.causesanti.va/it/venerabili/jose-antonio-maria-ibiapina.html"
+    ),
+    CanonizationWitness(
+        "Venerável Irmã Maria Imaculada da Santíssima Trindade (Mãezinha)",
+        "Venerável",
+        "Virtudes heroicas reconhecidas · 22 de janeiro de 2026",
+        "Religiosa carmelita mineira, nascida em Maria da Fé, fundou o Carmelo da Sagrada Família em Pouso Alegre. Sua vida foi marcada pela oração e fidelidade ao carisma carmelitano.",
+        "CNBB",
+        "https://www.cnbb.org.br/papa-leao-xiv-autoriza-a-promulgacao-de-novos-descretos-e-reconhece-virtudes-heroicas-de-religiosa-brasileira/"
+    ),
+    CanonizationWitness(
+        "Venerável Dom Antônio de Almeida Lustosa",
+        "Venerável",
+        "Virtudes heroicas reconhecidas · 22 de junho de 2023",
+        "Salesiano e arcebispo de Fortaleza, destacou-se pela humildade, caridade pastoral, formação dos leigos e atenção às pessoas mais pobres.",
+        "Dicastério para as Causas dos Santos",
+        "https://www.causesanti.va/it/venerabili/antonio-de-almeida-lustosa.html"
+    ),
+    CanonizationWitness(
+        "Venerável Padre Aloísio Sebastião Boeing",
+        "Venerável",
+        "Virtudes heroicas reconhecidas · 23 de fevereiro de 2023",
+        "Sacerdote dehoniano catarinense, fundador da Fraternidade Mariana do Coração de Jesus, dedicou-se à formação espiritual e à vida de oração.",
+        "CNBB",
+        "https://www.cnbb.org.br/reconhecidas-virtudes-heroicas-servo-de-deus-aloisio-sebastiao-boeing/"
+    ),
+    CanonizationWitness(
+        "Venerável Irmã Lúcia de Jesus e do Coração Imaculado",
+        "Venerável",
+        "Venerabilidade reconhecida · 22 de junho de 2023",
+        "Carmelita descalça portuguesa, uma das videntes de Fátima, viveu sua vocação no Carmelo de Santa Teresa, em Coimbra.",
+        "Dicastério para as Causas dos Santos",
+        "https://www.causesanti.va/it/venerabili/lucia-de-jesus-e-do-coracao-immacolato-al-secolo-lucia-dos-santo.html"
+    ),
+    CanonizationWitness(
+        "Servo de Deus Rodolfo Lunkenbein",
+        "Servo de Deus",
+        "Martírio reconhecido · 19 de dezembro de 2026",
+        "Sacerdote salesiano alemão, missionário em Meruri (MT), acompanhou a comunidade Boe-Bororo e dedicou seu ministério à evangelização e à promoção humana. O martírio foi reconhecido; a celebração da beatificação aguarda data.",
+        "CNBB · Santa Sé",
+        "https://www.cnbb.org.br/futuros-beatos-martirio-rodolfo-lunkenbein-simao-bororo/"
+    ),
+    CanonizationWitness(
+        "Servo de Deus Simão Cristino Koge Kudugodu (Simão Bororo)",
+        "Servo de Deus",
+        "Martírio reconhecido · 19 de dezembro de 2026",
+        "Leigo indígena do povo Boe-Bororo, colaborador da missão de Meruri e testemunha de fé em sua comunidade. O martírio foi reconhecido; a celebração da beatificação aguarda data.",
+        "CNBB · Santa Sé",
+        "https://www.cnbb.org.br/futuros-beatos-martirio-rodolfo-lunkenbein-simao-bororo/"
+    )
+)
+
 /**
  * Curated calendar for Brazil. Official liturgical celebrations are kept distinct
  * from additional martyrology/devotional commemorations so that a lesser-known
@@ -173,7 +318,7 @@ private val fixedCelebrations = listOf(
     FixedCelebration(3, 25, "Anunciação do Senhor", "Solenidade", "Calendário Romano Geral", "O anjo anuncia a Maria que ela será a Mãe do Salvador; o Verbo assume nossa humanidade.", "Calendário Romano Geral"),
 
     // APRIL
-    FixedCelebration(4, 1, "Beato Ludovico Pavoni", "Recordação hagiográfica", "Recordação ampliada", "Sacerdote italiano, educador e fundador, dedicou-se à formação profissional e cristã de jovens pobres.", "Arquidiocese de Belo Horizonte · Santo do Dia"),
+    FixedCelebration(4, 1, "São Ludovico Pavoni", "Recordação hagiográfica", "Recordação ampliada", "Sacerdote italiano, educador e fundador, dedicou-se à formação profissional e cristã de jovens pobres.", "Arquidiocese de Belo Horizonte · Santo do Dia"),
     FixedCelebration(4, 2, "São Francisco de Paula", "Recordação hagiográfica", "Recordação ampliada", "Eremita italiano, fundador da Ordem dos Mínimos, ensinou uma vida de penitência, humildade e caridade.", "Arquidiocese de Belo Horizonte · Santo do Dia"),
     FixedCelebration(4, 3, "Santas Irene, Quiônia e Ágape", "Recordação hagiográfica", "Recordação ampliada", "Irmãs cristãs martirizadas na Tessalônica durante a perseguição de Diocleciano.", "Arquidiocese de Belo Horizonte · Santo do Dia"),
     FixedCelebration(4, 5, "São Vicente Ferrer", "Recordação hagiográfica", "Recordação ampliada", "Dominicano valenciano, pregador itinerante que percorreu a Europa anunciando a conversão e a esperança cristã.", "Arquidiocese de Belo Horizonte · Santo do Dia"),
@@ -266,7 +411,7 @@ private val fixedCelebrations = listOf(
 
     // AUGUST
     FixedCelebration(8, 5, "Santo Osvaldo de Nortúmbria", "Recordação hagiográfica", "Recordação ampliada", "Rei cristão da Inglaterra, promoveu a evangelização e a assistência aos pobres.", "Arquidiocese de Belo Horizonte · Santo do Dia"),
-    FixedCelebration(8, 6, "Bem-aventurada Maria Francisca Rubatto", "Recordação hagiográfica", "Recordação ampliada", "Fundadora das Irmãs Capuchinhas de Madre Rubatto, serviu os pobres e doentes na Itália e na América do Sul.", "Arquidiocese de Belo Horizonte · Santo do Dia"),
+    FixedCelebration(8, 6, "Santa Maria Francesca de Jesus Rubatto", "Recordação hagiográfica", "Recordação ampliada", "Fundadora das Irmãs Capuchinhas de Madre Rubatto, serviu os pobres e doentes na Itália e na América do Sul.", "Arquidiocese de Belo Horizonte · Santo do Dia"),
     FixedCelebration(8, 7, "São Caetano", "Recordação hagiográfica", "Recordação ampliada", "Sacerdote italiano, cofundador dos Teatinos, buscou renovar a vida do clero e a confiança na Providência.", "Arquidiocese de Belo Horizonte · Santo do Dia"),
     FixedCelebration(8, 15, "São Tarcísio", "Recordação hagiográfica", "Recordação ampliada", "Jovem mártir romano, tradicionalmente lembrado por proteger a Eucaristia durante uma perseguição.", "Arquidiocese de Belo Horizonte · Santo do Dia"),
     FixedCelebration(8, 16, "São Roque", "Recordação hagiográfica", "Recordação ampliada", "Peregrino francês, venerado por sua dedicação aos doentes durante epidemias.", "Arquidiocese de Belo Horizonte · Santo do Dia"),
@@ -704,7 +849,9 @@ internal fun LiturgicalCalendarScreen(
     val selectedEvents = eventsByDate[selectedDate].orEmpty().filter { matchesLiturgicalFilter(it, filter) }
     val filteredMonthEvents = monthEvents.filter { matchesLiturgicalFilter(it, filter) }
 
-    if (activePage != null) {
+    if (activePage == "causes") {
+        SaintsAndCausesScreen(onBack = { activePage = null })
+    } else if (activePage != null) {
         val saintPage = activePage == "saint"
         val sourceUrl = if (saintPage) {
             "https://www.vaticannews.va/pt/santo-do-dia/${selectedDate.monthValue.toString().padStart(2, '0')}/${selectedDate.dayOfMonth.toString().padStart(2, '0')}.html"
@@ -842,6 +989,22 @@ internal fun LiturgicalCalendarScreen(
                     date = selectedDate,
                     onOpenCompleteLiturgy = { activePage = "liturgy" }
                 )
+            }
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable { activePage = "causes" },
+                    colors = CardDefaults.cardColors(containerColor = CalendarWine),
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(15.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Text("SANTOS, BEATOS E CAUSAS", color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                        Text("Conheça testemunhos de santidade", color = CalendarIvory, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Consulte beatos, veneráveis e causas em andamento, com o estado reconhecido pela Igreja e fontes de referência.", color = CalendarIvory.copy(alpha = .84f), fontSize = 12.sp)
+                    }
+                }
             }
             item {
                 Text("Encontre uma solenidade, festa, memória ou santo", color = CalendarInk, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
@@ -1056,3 +1219,136 @@ private fun CalendarEmptyCard(title: String, description: String) {
         }
     }
 }
+
+
+@Composable
+private fun SaintsAndCausesScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    var filter by remember { mutableStateOf("Todos") }
+    var search by remember { mutableStateOf("") }
+    val filters = listOf("Todos", "Beatos", "Veneráveis", "Servos de Deus")
+    val visible = remember(filter, search) {
+        canonizationWitnesses.filter { entry ->
+            val matchesStatus = when (filter) {
+                "Beatos" -> entry.status == "Beata" || entry.status == "Beato" || entry.status == "Beatos"
+                "Veneráveis" -> entry.status == "Venerável"
+                "Servos de Deus" -> entry.status == "Servo de Deus"
+                else -> true
+            }
+            matchesStatus && (
+                search.isBlank() ||
+                    entry.name.contains(search.trim(), ignoreCase = true) ||
+                    entry.description.contains(search.trim(), ignoreCase = true)
+                )
+        }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize().background(CalendarIvory)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 18.dp, top = 12.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "Voltar", tint = CalendarWine)
+            }
+            Column(Modifier.weight(1f)) {
+                Text("VIRTUS · TESTEMUNHOS DE SANTIDADE", color = CalendarWine, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                Text("Santos e causas", color = CalendarInk, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = CalendarWine), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("CAMINHOS DE SANTIDADE", color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                        Text("Testemunhos reconhecidos pela Igreja", color = CalendarIvory, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Beatos, veneráveis e servos de Deus são apresentados conforme a etapa reconhecida de cada causa. A venerabilidade reconhece virtudes heroicas; não equivale à beatificação ou à canonização.",
+                            color = CalendarIvory.copy(alpha = .86f),
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            }
+            item {
+                OutlinedTextField(
+                    value = search,
+                    onValueChange = { search = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("Buscar por nome ou testemunho") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+                )
+            }
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    filters.forEach { option ->
+                        FilterChip(
+                            selected = filter == option,
+                            onClick = { filter = option },
+                            label = { Text(option, fontSize = 11.sp) }
+                        )
+                    }
+                }
+            }
+            item {
+                Text("${visible.size} registro(s)", color = CalendarMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
+            if (visible.isEmpty()) {
+                item {
+                    CalendarEmptyCard("Nenhum registro encontrado", "Tente outro nome ou escolha outro filtro.")
+                }
+            } else {
+                items(visible, key = { it.name }) { entry ->
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = CalendarPaper),
+                        shape = RoundedCornerShape(17.dp)
+                    ) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(entry.status.uppercase(), color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                            Text(entry.name, color = CalendarInk, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            Text(entry.referenceDate, color = CalendarWine, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Text(entry.description, color = CalendarInk.copy(alpha = .78f), fontSize = 12.sp)
+                            TextButton(
+                                onClick = { openExternal(context, entry.sourceUrl) },
+                                modifier = Modifier.align(Alignment.End)
+                            ) {
+                                Text("Fonte: ${entry.source}")
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFECE2D3)), shape = RoundedCornerShape(16.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Uma distinção importante", color = CalendarWine, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            "A presença nesta lista tem finalidade de formação e devoção. Ela não cria uma memória litúrgica nem altera o calendário da Missa. As celebrações próprias de dioceses, países e famílias religiosas devem seguir seus calendários aprovados.",
+                            color = CalendarInk,
+                            fontSize = 11.sp
+                        )
+                        Text(
+                            "A lista é uma seleção inicial documentada e pode receber novas causas após conferência de seu estado oficial.",
+                            color = CalendarMuted,
+                            fontSize = 10.sp
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
