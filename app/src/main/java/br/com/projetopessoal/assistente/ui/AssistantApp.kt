@@ -975,6 +975,9 @@ private fun LectioDivinaCard(context: Context) {
     var prayer by remember(prefs) { mutableStateOf(prefs.getString("lectio_prayer", "").orEmpty()) }
     var action by remember(prefs) { mutableStateOf(prefs.getString("lectio_action", "").orEmpty()) }
 
+    val completedSteps = listOf(reading, meditation, prayer, action).count { it.isNotBlank() }
+    val lectioProgress = completedSteps / 4f
+
     Card(colors = CardDefaults.cardColors(containerColor = Paper), shape = RoundedCornerShape(20.dp)) {
         Column(
             Modifier.fillMaxWidth().padding(16.dp),
@@ -982,7 +985,20 @@ private fun LectioDivinaCard(context: Context) {
         ) {
             Text("LECTIO DIVINA", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
             Text("Um encontro diário com a Palavra", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-            Text("Suas anotações são salvas automaticamente neste celular.", color = Ink.copy(alpha = .65f), fontSize = 12.sp)
+            Text("Reserve um momento de silêncio e percorra cada etapa no seu ritmo.", color = Ink.copy(alpha = .65f), fontSize = 12.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Seu caminho de hoje", color = Wine, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("$completedSteps de 4 etapas", color = Wine, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                }
+                LinearProgressIndicator(
+                    progress = { lectioProgress },
+                    modifier = Modifier.fillMaxWidth().height(6.dp),
+                    color = Wine,
+                    trackColor = Ivory
+                )
+            }
             LectioField("1. Leitura — o que o texto diz?", reading, {
                 reading = it
                 prefs.edit().putString("lectio_reading", it).apply()
@@ -999,6 +1015,12 @@ private fun LectioDivinaCard(context: Context) {
                 action = it
                 prefs.edit().putString("lectio_action", it).apply()
             })
+            Text(
+                if (completedSteps == 4) "As quatro etapas foram preenchidas. Leve seu propósito para a vida cotidiana."
+                else "O progresso é atualizado conforme você escreve. Suas anotações continuam salvas neste celular.",
+                color = Muted,
+                fontSize = 11.sp
+            )
         }
     }
 }
