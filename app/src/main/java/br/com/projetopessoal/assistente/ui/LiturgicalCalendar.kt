@@ -1339,7 +1339,7 @@ private fun SaintsAndCausesScreen(modifier: Modifier = Modifier, onBack: () -> U
             }
         }
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
