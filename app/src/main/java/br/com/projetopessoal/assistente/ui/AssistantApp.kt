@@ -288,7 +288,8 @@ fun AssistantApp() {
                 readings = readings,
                 projects = projects,
                 onNavigate = { selected = it },
-                onOpenCalendar = { openLiturgicalCalendar() }
+                onOpenCalendar = { openLiturgicalCalendar() },
+                context = context
             )
             else -> EntrySectionScreen(
                 modifier = Modifier.padding(padding),
