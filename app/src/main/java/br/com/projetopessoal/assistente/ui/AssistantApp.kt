@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -630,7 +631,7 @@ private fun EntrySectionScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${visibleEntries.size} compromisso(s) neste período", color = Muted, fontSize = 12.sp)
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         listOf("Todos", "Hoje", "Semana", "Mês", "Atrasados").forEach { option ->
@@ -667,7 +668,7 @@ private fun EntrySectionScreen(
                         SummaryCard("Atrasadas", overdue.toString(), Modifier.weight(1f))
                     }
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         listOf("Todas", "Pendentes", "Concluídas", "Atrasadas").forEach { option ->
