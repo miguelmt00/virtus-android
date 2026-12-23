@@ -215,6 +215,86 @@ private val canonizationWitnesses = listOf(
         "https://www.causesanti.va/it/venerabili/lucia-de-jesus-e-do-coracao-immacolato-al-secolo-lucia-dos-santo.html"
     ),
     CanonizationWitness(
+        "Venerável Giulia Gabrieli",
+        "Venerável",
+        "Virtudes heroicas reconhecidas · 21 de novembro de 2026",
+        "Jovem leiga italiana de Bergamo, viveu a fé com maturidade e deixou um testemunho de esperança e confiança em Deus durante a juventude.",
+        "Dicastério para as Causas dos Santos",
+        "https://www.causesanti.va/it/venerabili/giulia-gabrieli.html"
+    ),
+    CanonizationWitness(
+        "Venerável Angelo Lolli",
+        "Venerável",
+        "Virtudes heroicas reconhecidas · 21 de novembro de 2026",
+        "Sacerdote diocesano italiano, fundou obras de assistência aos pobres e enfermos, guiado pelo cuidado integral da pessoa.",
+        "Dicastério para as Causas dos Santos",
+        "https://www.causesanti.va/it/celebrazioni/venerabili/2026/11/21.html"
+    ),
+    CanonizationWitness(
+        "Venerável Abundio García Román",
+        "Venerável",
+        "Virtudes heroicas reconhecidas · 21 de novembro de 2026",
+        "Sacerdote espanhol, fundou as Hermandades del Trabajo e iniciativas de formação cristã e promoção dos trabalhadores.",
+        "Dicastério para as Causas dos Santos",
+        "https://www.causesanti.va/it/celebrazioni/venerabili/2026/11/21.html"
+    ),
+    CanonizationWitness(
+        "Venerável Rosa Staltari",
+        "Venerável",
+        "Milagre reconhecido para a causa · 21 de novembro de 2026",
+        "Religiosa italiana da Congregação das Filhas de Maria Santíssima Corredentora. O reconhecimento de um milagre atribuído à sua intercessão foi autorizado; ela ainda não é beata.",
+        "Santa Sé · Promulgação dos decretos de 21/11/2026",
+        "https://press.vatican.va/content/salastampa/en/bollettino/pubblico/2026/11/21/261121c.html"
+    ),
+    CanonizationWitness(
+        "Venerável Luigi Pedrollo",
+        "Venerável",
+        "Virtudes heroicas reconhecidas · 19 de dezembro de 2026",
+        "Religioso italiano, foi Superior Geral dos Pobres Servos da Divina Providência e promoveu a vida de oração, a adoração e a missão da congregação.",
+        "Dicastério para as Causas dos Santos",
+        "https://www.causesanti.va/it/celebrazioni/venerabili/2026/12/19.html"
+    ),
+    CanonizationWitness(
+        "Venerável Ferdinando Negri",
+        "Venerável",
+        "Virtudes heroicas reconhecidas · 19 de dezembro de 2026",
+        "Sacerdote diocesano italiano, dedicou seu ministério ao cuidado de crianças e jovens em situação de vulnerabilidade, órfãos e pessoas com deficiência.",
+        "Dicastério para as Causas dos Santos",
+        "https://www.causesanti.va/it/celebrazioni/venerabili/2026/12/19.html"
+    ),
+    CanonizationWitness(
+        "Venerável Petra Dinadasi Mönnigmann",
+        "Venerável",
+        "Virtudes heroicas reconhecidas · 19 de dezembro de 2026",
+        "Religiosa alemã que fundou na Índia a Congregação das Servas dos Pobres (Dinasevanasabha), dedicada ao serviço dos mais necessitados.",
+        "Dicastério para as Causas dos Santos",
+        "https://www.causesanti.va/it/celebrazioni/venerabili/2026/12/19.html"
+    ),
+    CanonizationWitness(
+        "Venerável Úrsula Micaela Morata",
+        "Venerável",
+        "Virtudes heroicas reconhecidas · 19 de dezembro de 2026",
+        "Religiosa capuchinha espanhola dos séculos XVII e XVIII, conhecida por sua vida contemplativa, devoção eucarística e experiência mística.",
+        "Dicastério para as Causas dos Santos",
+        "https://www.causesanti.va/it/celebrazioni/venerabili/2026/12/19.html"
+    ),
+    CanonizationWitness(
+        "Servo de Deus José Gómez Llor e 54 companheiros",
+        "Servo de Deus",
+        "Martírio reconhecido · 21 de novembro de 2026",
+        "Grupo formado por sacerdotes, seminaristas, religiosos e fiéis leigos da Espanha, cujo martírio por ódio à fé foi reconhecido pela Santa Sé.",
+        "Santa Sé · Promulgação dos decretos de 21/11/2026",
+        "https://press.vatican.va/content/salastampa/en/bollettino/pubblico/2026/11/21/261121c.html"
+    ),
+    CanonizationWitness(
+        "Servo de Deus Alfonsas Lipniūnas",
+        "Servo de Deus",
+        "Martírio reconhecido · 19 de dezembro de 2026",
+        "Sacerdote diocesano lituano, perseguido durante o regime nazista. A Santa Sé reconheceu seu martírio; a celebração da beatificação aguarda definição.",
+        "Santa Sé · Promulgação dos decretos de 19/12/2026",
+        "https://press.vatican.va/content/salastampa/en/bollettino/pubblico/2026/12/19/261219c.html"
+    ),
+    CanonizationWitness(
         "Servo de Deus Rodolfo Lunkenbein",
         "Servo de Deus",
         "Martírio reconhecido · 19 de dezembro de 2026",
