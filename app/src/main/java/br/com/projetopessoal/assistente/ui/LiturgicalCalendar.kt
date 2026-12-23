@@ -850,7 +850,7 @@ internal fun LiturgicalCalendarScreen(
     val filteredMonthEvents = monthEvents.filter { matchesLiturgicalFilter(it, filter) }
 
     if (activePage == "causes") {
-        SaintsAndCausesScreen(onBack = { activePage = null })
+        SaintsAndCausesScreen(modifier = modifier, onBack = { activePage = null })
     } else if (activePage != null) {
         val saintPage = activePage == "saint"
         val sourceUrl = if (saintPage) {
@@ -1222,7 +1222,7 @@ private fun CalendarEmptyCard(title: String, description: String) {
 
 
 @Composable
-private fun SaintsAndCausesScreen(onBack: () -> Unit) {
+private fun SaintsAndCausesScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
     val context = LocalContext.current
     var filter by remember { mutableStateOf("Todos") }
     var search by remember { mutableStateOf("") }
@@ -1244,7 +1244,7 @@ private fun SaintsAndCausesScreen(onBack: () -> Unit) {
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().background(CalendarIvory)
+        modifier = modifier.fillMaxSize().background(CalendarIvory)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 18.dp, top = 12.dp, bottom = 6.dp),
