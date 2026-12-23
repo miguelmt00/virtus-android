@@ -935,20 +935,24 @@ private fun SpiritualConsistencyCard(context: Context) {
         ) {
             Text("ACOMPANHAMENTO INTELIGENTE", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
             Text(
-                if (snapshot.currentStreak == 0) "Comece sua sequência de oração."
-                else "${snapshot.currentStreak} ${if (snapshot.currentStreak == 1) "dia" else "dias"} de constância",
+                when {
+                    snapshot.currentStreak == 0 -> "Comece sua caminhada de oração."
+                    snapshot.checkedInToday -> "${snapshot.currentStreak} ${if (snapshot.currentStreak == 1) "dia" else "dias"} de constância"
+                    else -> "${snapshot.currentStreak} ${if (snapshot.currentStreak == 1) "dia" else "dias"} em sequência"
+                },
                 color = Wine, fontSize = 20.sp, fontWeight = FontWeight.SemiBold
             )
             Text(
-                "Maior sequência: ${snapshot.longestStreak} dias · Nesta semana: ${snapshot.daysThisWeek}/7 dias",
+                "Últimos 7 dias: ${snapshot.daysLast7Days}/7 · Melhor sequência: ${snapshot.longestStreak} dias",
                 color = Ink.copy(alpha = .68f), fontSize = 12.sp
             )
             Text(
                 when {
-                    snapshot.checkedInToday -> "Seu momento de oração de hoje já foi registrado."
-                    snapshot.daysThisWeek == 0 -> "Ainda dá tempo de reservar alguns minutos para Deus hoje."
-                    snapshot.daysThisWeek < 4 -> "Um pequeno momento diário ajuda a construir uma rotina possível."
-                    else -> "Você está cultivando uma boa constância. Continue no seu ritmo."
+                    snapshot.checkedInToday -> "Seu momento de oração de hoje já foi registrado. Siga com tranquilidade."
+                    snapshot.daysLast7Days == 0 -> "Comece com alguns minutos hoje. Sua caminhada não precisa ser perfeita."
+                    snapshot.daysLast7Days <= 2 -> "Você esteve presente em ${snapshot.daysLast7Days} dos últimos 7 dias. Retome no seu ritmo."
+                    snapshot.daysLast7Days <= 4 -> "Sua frequência está crescendo. Pequenos momentos ajudam a cultivar uma rotina possível."
+                    else -> "Você esteve presente em ${snapshot.daysLast7Days} dos últimos 7 dias. Continue perseverando, sem cobrança."
                 },
                 color = Ink.copy(alpha = .72f), fontSize = 12.sp
             )
