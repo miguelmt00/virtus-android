@@ -45,7 +45,7 @@ internal object SpiritualProgressStore {
         }
         var streak = 0
         if (anchor != null) {
-            var cursor = anchor
+            var cursor: LocalDate = anchor ?: today
             while (cursor in dates) {
                 streak++
                 cursor = cursor.minusDays(1)
