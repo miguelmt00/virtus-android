@@ -2,6 +2,7 @@ package br.com.projetopessoal.assistente.ui
 
 import android.content.Context
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -59,6 +60,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,11 +71,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-private val Wine = Color(0xFF521F32)
-private val Gold = Color(0xFFC5A15B)
-private val Ivory = Color(0xFFF4EBDD)
+private val Wine = Color(0xFF511F31)
+private val Gold = Color(0xFFC2A074)
+private val Ivory = Color(0xFFF4EBDC)
 private val Ink = Color(0xFF30251F)
-private val Paper = Color(0xFFFFFCF6)
+private val Paper = Color(0xFFFFFCF5)
+private val Muted = Color(0xFF7B6B6B)
 private const val PREFS_NAME = "virtus_local_data"
 
 private data class VirtusEntry(
@@ -236,7 +240,7 @@ fun AssistantApp() {
     Scaffold(
         containerColor = Ivory,
         bottomBar = {
-            NavigationBar(containerColor = Paper) {
+            NavigationBar(containerColor = Paper, contentColor = Wine, tonalElevation = 10.dp) {
                 sections.forEachIndexed { index, label ->
                     NavigationBarItem(
                         selected = selected == index,
@@ -247,7 +251,14 @@ fun AssistantApp() {
                             selected = index
                         },
                         icon = { Icon(icons[index], contentDescription = label) },
-                        label = { Text(label, fontSize = 10.sp, maxLines = 1) }
+                        label = { Text(label, fontSize = 10.sp, maxLines = 1, fontWeight = if (selected == index) FontWeight.SemiBold else FontWeight.Normal) },
+                        colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                            selectedIconColor = Paper,
+                            selectedTextColor = Wine,
+                            indicatorColor = Wine,
+                            unselectedIconColor = Muted,
+                            unselectedTextColor = Muted
+                        )
                     )
                 }
             }
@@ -264,6 +275,24 @@ fun AssistantApp() {
             }
         }
     ) { padding ->
+        val density = LocalDensity.current
+        val swipeThreshold = with(density) { 72.dp.toPx() }
+        val tabGestureModifier = Modifier
+            .padding(padding)
+            .pointerInput(selected) {
+                var horizontalDistance = 0f
+                detectHorizontalDragGestures(
+                    onHorizontalDrag = { _, dragAmount -> horizontalDistance += dragAmount },
+                    onDragEnd = {
+                        when {
+                            horizontalDistance <= -swipeThreshold -> selected = (selected + 1).coerceAtMost(5)
+                            horizontalDistance >= swipeThreshold -> selected = (selected - 1).coerceAtLeast(0)
+                        }
+                        horizontalDistance = 0f
+                    },
+                    onDragCancel = { horizontalDistance = 0f }
+                )
+            }
         when {
             showLiturgicalCalendar -> LiturgicalCalendarScreen(
                 modifier = Modifier.padding(padding),
@@ -282,7 +311,7 @@ fun AssistantApp() {
                 onBack = { showReminderSettings = false }
             )
             selected == 0 -> HomeScreen(
-                modifier = Modifier.padding(padding),
+                modifier = tabGestureModifier,
                 agenda = agenda,
                 tasks = tasks,
                 readings = readings,
@@ -292,7 +321,7 @@ fun AssistantApp() {
                 context = context
             )
             else -> EntrySectionScreen(
-                modifier = Modifier.padding(padding),
+                modifier = tabGestureModifier,
                 section = selected,
                 entries = currentList(selected),
                 context = context,
@@ -350,7 +379,7 @@ private fun HomeScreen(
                 letterSpacing = 2.sp
             )
             Spacer(Modifier.height(8.dp))
-            Text("Um dia com propósito.", color = Ink, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
+            Text("Um dia com propósito.", color = Ink, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
             Text(
                 "Organize suas atividades e cultive sua vida interior.",
                 color = Ink.copy(alpha = .72f),
@@ -764,9 +793,10 @@ private fun HomeDailyLiturgyCard(onOpenCalendar: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenCalendar),
         colors = CardDefaults.cardColors(containerColor = Wine),
-        shape = RoundedCornerShape(20.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp, pressedElevation = 2.dp),
+        shape = RoundedCornerShape(22.dp)
     ) {
-        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("LITURGIA DIÁRIA", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
             Text(date, color = Ivory.copy(alpha = .85f), fontSize = 12.sp)
             Text("A Palavra de Deus para hoje", color = Ivory, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
