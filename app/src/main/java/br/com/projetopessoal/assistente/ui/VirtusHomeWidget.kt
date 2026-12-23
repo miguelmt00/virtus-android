@@ -29,6 +29,7 @@ import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.defaultWeight
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
@@ -132,35 +133,33 @@ class VirtusHomeWidget : GlanceAppWidget() {
                 Row(
                     modifier = GlanceModifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Vertical.CenterVertically,
-                    horizontalAlignment = Alignment.Horizontal.SpaceBetween
+                    horizontalAlignment = Alignment.Horizontal.Start
                 ) {
                     Text(
                         "SEMANA",
                         style = TextStyle(color = ColorProvider(Color(0xFFC2A074)), fontSize = 9.sp)
                     )
+                    Spacer(GlanceModifier.defaultWeight())
                     Text(
                         (if (progress.checkedInToday) "Hoje concluído" else "Seu próximo momento começa hoje"),
                         style = TextStyle(color = ColorProvider(Color(0xFFF4EBDC)), fontSize = 9.sp)
                     )
                 }
-                Row(modifier = GlanceModifier.fillMaxWidth(), horizontalAlignment = Alignment.Horizontal.SpaceBetween) {
+                Row(modifier = GlanceModifier.fillMaxWidth(), horizontalAlignment = Alignment.Horizontal.Start) {
                     val labels = listOf("S", "T", "Q", "Q", "S", "S", "D")
                     labels.forEachIndexed { index, label ->
                         val active = progress.weekActivity.getOrElse(index) { false }
-                        Text(
-                            if (active) "● $label" else "○ $label",
-                            style = TextStyle(
-                                color = ColorProvider(if (active) Color(0xFFC2A074) else Color(0xFFE8DCCB)),
-                                fontSize = 10.sp
-                            )
-                        )
+                        Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
+                            Text(if (active) "●" else "○", style = TextStyle(color = ColorProvider(if (active) Color(0xFFC2A074) else Color(0xFFE8DCCB)), fontSize = 11.sp))
+                            Text(label, style = TextStyle(color = ColorProvider(Color(0xFFE8DCCB)), fontSize = 8.sp))
+                        }
                     }
                 }
                 Spacer(GlanceModifier.height(7.dp))
                 Row(
                     modifier = GlanceModifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Vertical.CenterVertically,
-                    horizontalAlignment = Alignment.Horizontal.SpaceBetween
+                    horizontalAlignment = Alignment.Horizontal.Start
                 ) {
                     Text("＋ ORAÇÃO", modifier = GlanceModifier.background(ColorProvider(Color(0xFFC2A074))).padding(horizontal = 8.dp, vertical = 6.dp).clickable(actionRunCallback<RegisterPrayerFromWidget>()), style = TextStyle(color = ColorProvider(Color(0xFF511F31)), fontSize = 10.sp))
                     Text("LEITURA", modifier = GlanceModifier.background(ColorProvider(Color(0xFFF4EBDC))).padding(horizontal = 8.dp, vertical = 6.dp).clickable(actionRunCallback<OpenLectioFromWidget>()), style = TextStyle(color = ColorProvider(Color(0xFF511F31)), fontSize = 10.sp))
