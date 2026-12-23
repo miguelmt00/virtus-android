@@ -362,7 +362,20 @@ private fun HomeScreen(
 ) {
     val pendingTasks = tasks.count { !it.done }
     val completedTasks = tasks.count { it.done }
-    val upcoming = agenda.sortedWith(compareBy<VirtusEntry>({ it.date.ifBlank { "9999-99-99" } }, { it.time }))
+    val today = java.time.LocalDate.now()
+    val locale = java.util.Locale("pt", "BR")
+    val greeting = when (java.time.LocalTime.now().hour) {
+        in 5..11 -> "Bom dia"
+        in 12..17 -> "Boa tarde"
+        else -> "Boa noite"
+    }
+    val formattedDate = today.format(
+        java.time.format.DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", locale)
+    ).replaceFirstChar { it.titlecase(locale) }
+    val taskProgress = if (tasks.isEmpty()) 0f else completedTasks.toFloat() / tasks.size
+    val upcoming = agenda
+        .filter { entry -> entry.date.isBlank() || runCatching { !java.time.LocalDate.parse(entry.date).isBefore(today) }.getOrDefault(true) }
+        .sortedWith(compareBy<VirtusEntry>({ it.date.ifBlank { "9999-99-99" } }, { it.time }))
         .take(3)
 
     LazyColumn(
@@ -372,14 +385,22 @@ private fun HomeScreen(
     ) {
         item {
             Text(
-                "SEU ESPAÇO PESSOAL",
+                greeting,
                 color = Wine,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 2.sp
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = .4.sp
             )
-            Spacer(Modifier.height(8.dp))
-            Text("Um dia com propósito.", color = Ink, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+            Spacer(Modifier.height(3.dp))
+            Text(
+                "Um dia com propósito.",
+                color = Ink,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif
+            )
+            Text(formattedDate, color = Muted, fontSize = 13.sp)
+            Spacer(Modifier.height(3.dp))
             Text(
                 "Organize suas atividades e cultive sua vida interior.",
                 color = Ink.copy(alpha = .72f),
@@ -436,6 +457,40 @@ private fun HomeScreen(
                 SummaryCard("Projetos", projects.size.toString(), Modifier.weight(1f))
             }
         }
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = Paper),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Ritmo das tarefas", color = Wine, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            if (tasks.isEmpty()) "—" else "${(taskProgress * 100).toInt()}%",
+                            color = Wine,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    LinearProgressIndicator(
+                        progress = { taskProgress },
+                        modifier = Modifier.fillMaxWidth().height(7.dp),
+                        color = Wine,
+                        trackColor = Ivory
+                    )
+                    Text(
+                        if (tasks.isEmpty()) "Adicione tarefas para acompanhar seu progresso."
+                        else "$completedTasks de ${tasks.size} tarefas concluídas",
+                        color = Muted,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+        }
         item { SectionHeading("Acesso rápido") }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -459,7 +514,7 @@ private fun HomeScreen(
         }
         item {
             Text(
-                "VIRTUS · versão 0.6.0 · oração, leitura e calendário litúrgico",
+                "VIRTUS · versão 0.7.0 · oração, leitura e calendário litúrgico",
                 color = Ink.copy(alpha = .45f),
                 fontSize = 11.sp,
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
