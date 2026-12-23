@@ -303,7 +303,7 @@ private val canonizationWitnesses = listOf(
         "https://www.cnbb.org.br/futuros-beatos-martirio-rodolfo-lunkenbein-simao-bororo/"
     ),
     CanonizationWitness(
-        "Servo de Deus Simão Cristino Koge Kudugodu (Simão Bororo)",
+        "Servo de Deus Simão Cristino Kodu Ekudugodu (Simão Bororo)",
         "Servo de Deus",
         "Martírio reconhecido · 19 de dezembro de 2026",
         "Leigo indígena do povo Boe-Bororo, colaborador da missão de Meruri e testemunha de fé em sua comunidade. O martírio foi reconhecido; a celebração da beatificação aguarda data.",
@@ -1080,7 +1080,7 @@ internal fun LiturgicalCalendarScreen(
                         Modifier.fillMaxWidth().padding(15.dp),
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        Text("SANTOS, BEATOS E CAUSAS", color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                        Text("BEATOS, VENERÁVEIS E CAUSAS", color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                         Text("Conheça testemunhos de santidade", color = CalendarIvory, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                         Text("Consulte beatos, veneráveis e causas em andamento, com o estado reconhecido pela Igreja e fontes de referência.", color = CalendarIvory.copy(alpha = .84f), fontSize = 12.sp)
                     }
@@ -1335,7 +1335,7 @@ private fun SaintsAndCausesScreen(modifier: Modifier = Modifier, onBack: () -> U
             }
             Column(Modifier.weight(1f)) {
                 Text("VIRTUS · TESTEMUNHOS DE SANTIDADE", color = CalendarWine, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-                Text("Santos e causas", color = CalendarInk, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text("Beatos e causas", color = CalendarInk, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             }
         }
         LazyColumn(
