@@ -43,6 +43,8 @@ import java.time.ZonedDateTime
 internal const val REMINDER_PREFS = "virtus_reminder_settings"
 private const val CHANNEL = "virtus_daily_reminders"
 private const val ACTION_REMINDER = "br.com.virtus.app.ACTION_REMINDER"
+private const val ACTION_COMPLETE = "br.com.virtus.app.ACTION_REMINDER_COMPLETE"
+private const val ACTION_SNOOZE = "br.com.virtus.app.ACTION_REMINDER_SNOOZE"
 private val Wine = Color(0xFF521F32)
 private val Gold = Color(0xFFC5A15B)
 private val Ivory = Color(0xFFF4EBDD)
@@ -98,19 +100,48 @@ private fun ensureChannel(context:Context) {
   m.createNotificationChannel(NotificationChannel(CHANNEL,"Lembretes do VIRTUS",NotificationManager.IMPORTANCE_DEFAULT).apply{description="Lembretes personalizados de oração, liturgia e leitura."})
  }
 }
+private fun reminderActionPendingIntent(context: Context, id: String, action: String, requestOffset: Int): PendingIntent {
+ val intent = Intent(context, VirtusReminderReceiver::class.java).apply {
+  this.action = action
+  data = Uri.parse("virtus://reminder-action/$action/$id")
+  putExtra("reminder_id", id)
+ }
+ return PendingIntent.getBroadcast(context, id.hashCode() + requestOffset, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+}
 internal fun showVirtusReminderNotification(context:Context,id:String) {
- val d=definition(id)?:return;ensureChannel(context)
+ val base=definition(id)?:return;ensureChannel(context)
+ val progress = SpiritualProgressStore.snapshot(context)
+ val contextual = when {
+  progress.checkedInToday -> " Seu momento de oração de hoje já foi registrado. Siga com tranquilidade."
+  progress.currentStreak > 0 -> " Você vem cultivando sua constância há ${progress.currentStreak} dias. Continue no seu ritmo."
+  else -> " Um pequeno momento, vivido com atenção, já pode fazer diferença."
+ }
+ val d = base.first to (base.second + contextual)
  if(Build.VERSION.SDK_INT>=33 && ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return
  if(!NotificationManagerCompat.from(context).areNotificationsEnabled())return
  val open=Intent(context,MainActivity::class.java).apply{flags=Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP}
  val pi=PendingIntent.getActivity(context,id.hashCode()+100,open,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
- val n=NotificationCompat.Builder(context,CHANNEL).setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(d.first).setContentText(d.second).setStyle(NotificationCompat.BigTextStyle().bigText(d.second)).setContentIntent(pi).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_DEFAULT).build()
+ val complete = reminderActionPendingIntent(context, id, ACTION_COMPLETE, 200)
+ val snooze = reminderActionPendingIntent(context, id, ACTION_SNOOZE, 300)
+ val n=NotificationCompat.Builder(context,CHANNEL)
+  .setSmallIcon(android.R.drawable.ic_dialog_info)
+  .setContentTitle(d.first)
+  .setContentText(d.second)
+  .setStyle(NotificationCompat.BigTextStyle().bigText(d.second))
+  .setContentIntent(pi)
+  .addAction(android.R.drawable.ic_menu_my_calendar, "Registrar", complete)
+  .addAction(android.R.drawable.ic_lock_idle_alarm, "Adiar 10 min", snooze)
+  .setAutoCancel(true)
+  .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+  .build()
  NotificationManagerCompat.from(context).notify(id.hashCode(),n)
 }
 internal class VirtusReminderReceiver:BroadcastReceiver(){
  override fun onReceive(context:Context,intent:Intent?){
   when(intent?.action){
    ACTION_REMINDER->{val id=intent.getStringExtra("reminder_id")?:return;val p=context.getSharedPreferences(REMINDER_PREFS,Context.MODE_PRIVATE);if(p.getBoolean("${id}_enabled",false)){showVirtusReminderNotification(context,id);p.getString("${id}_time",null)?.let{scheduleVirtusReminder(context,id,it)}}}
+   ACTION_COMPLETE->{val id=intent.getStringExtra("reminder_id")?:return;SpiritualProgressStore.recordToday(context,id);NotificationManagerCompat.from(context).cancel(id.hashCode())}
+   ACTION_SNOOZE->{val id=intent.getStringExtra("reminder_id")?:return;val manager=context.getSystemService(Context.ALARM_SERVICE) as AlarmManager;manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,System.currentTimeMillis()+10*60*1000L,alarmPendingIntent(context,id))}
    Intent.ACTION_BOOT_COMPLETED,Intent.ACTION_TIME_CHANGED,Intent.ACTION_TIMEZONE_CHANGED,Intent.ACTION_MY_PACKAGE_REPLACED->rescheduleEnabledVirtusReminders(context)
   }
  }
