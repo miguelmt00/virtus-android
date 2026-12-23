@@ -11,7 +11,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -71,7 +70,6 @@ internal fun RosaryGuideScreen(modifier:Modifier=Modifier,onBack:()->Unit,onPray
  var mode by remember{mutableStateOf("Terço")}
  var stepIndex by remember{mutableIntStateOf(0)}
  var completed by remember{mutableStateOf(false)}
- val context=LocalContext.current
  LaunchedEffect(Unit){while(true){delay(60_000L);dateTime=LocalDateTime.now()}}
  LaunchedEffect(suggested,manual){if(!manual)mysterySet=suggested}
  val greeting=when(dateTime.hour){in 5..11->"Bom dia";in 12..17->"Boa tarde";else->"Boa noite"}
@@ -114,7 +112,7 @@ internal fun RosaryGuideScreen(modifier:Modifier=Modifier,onBack:()->Unit,onPray
     Text(current.title,color=RosaryIvory,fontSize=21.sp,fontWeight=FontWeight.SemiBold)
     Text(current.subtitle,color=RosaryIvory.copy(alpha=.88f),fontSize=14.sp)
     Text("Etapa ${safeIndex+1} de ${steps.size}",color=RosaryIvory.copy(alpha=.72f),fontSize=11.sp)
-    LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth(),color=RosaryGold,trackColor=RosaryIvory.copy(alpha=.2f))
+    LinearProgressIndicator(progress=progress,modifier=Modifier.fillMaxWidth(),color=RosaryGold,trackColor=RosaryIvory.copy(alpha=.2f))
    }
   }
   Card(colors=CardDefaults.cardColors(containerColor=RosaryPaper),shape=RoundedCornerShape(18.dp)){
