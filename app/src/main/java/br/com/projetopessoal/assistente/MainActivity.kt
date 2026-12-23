@@ -13,9 +13,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableImmersiveMode()
+        val openRosary = intent.getBooleanExtra("virtus_open_rosary", false)
         setContent {
             AssistantTheme {
-                AssistantApp()
+                AssistantApp(openRosaryInitially = openRosary)
             }
         }
     }
