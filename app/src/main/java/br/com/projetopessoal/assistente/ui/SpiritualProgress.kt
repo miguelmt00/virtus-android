@@ -14,7 +14,8 @@ internal data class SpiritualProgressSnapshot(
     val longestStreak: Int,
     val daysThisWeek: Int,
     val daysLast7Days: Int,
-    val checkedInToday: Boolean
+    val checkedInToday: Boolean,
+    val weekActivity: List<Boolean>
 )
 
 internal object SpiritualProgressStore {
@@ -70,7 +71,8 @@ internal object SpiritualProgressStore {
             longestStreak = longest,
             daysThisWeek = daysThisWeek,
             daysLast7Days = daysLast7Days,
-            checkedInToday = today in dates
+            checkedInToday = today in dates,
+            weekActivity = (0..6).map { offset -> startOfWeek.plusDays(offset.toLong()) in dates }
         )
     }
 }
