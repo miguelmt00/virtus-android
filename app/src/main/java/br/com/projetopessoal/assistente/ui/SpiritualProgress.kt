@@ -4,6 +4,10 @@ import android.content.Context
 import java.time.LocalDate
 import java.time.temporal.WeekFields
 import java.util.Locale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import androidx.glance.appwidget.updateAll
 
 internal data class SpiritualProgressSnapshot(
     val currentStreak: Int,
@@ -27,6 +31,9 @@ internal object SpiritualProgressStore {
             .putStringSet(DATES_KEY, dates)
             .putStringSet("activities_$today", activities)
             .commit()
+        CoroutineScope(Dispatchers.IO).launch {
+            VirtusHomeWidget().updateAll(context.applicationContext)
+        }
         val snapshot = snapshot(context)
         prefs.edit().putInt("longest_streak", maxOf(snapshot.longestStreak, snapshot.currentStreak)).apply()
         return snapshot(context)
