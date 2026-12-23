@@ -149,7 +149,7 @@ internal class VirtusReminderReceiver:BroadcastReceiver(){
    ACTION_REMINDER->{val id=intent.getStringExtra("reminder_id")?:return;val p=context.getSharedPreferences(REMINDER_PREFS,Context.MODE_PRIVATE);if(p.getBoolean("${id}_enabled",false)){showVirtusReminderNotification(context,id);p.getString("${id}_time",null)?.let{scheduleVirtusReminder(context,id,it)}}}
    ACTION_COMPLETE->{val id=intent.getStringExtra("reminder_id")?:return;SpiritualProgressStore.recordToday(context,id);NotificationManagerCompat.from(context).cancel(id.hashCode())}
    ACTION_SNOOZE->{val id=intent.getStringExtra("reminder_id")?:return;val manager=context.getSystemService(Context.ALARM_SERVICE) as AlarmManager;manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,System.currentTimeMillis()+10*60*1000L,alarmPendingIntent(context,id))}
-   Intent.ACTION_BOOT_COMPLETED,Intent.ACTION_TIME_CHANGED,Intent.ACTION_TIMEZONE_CHANGED,Intent.ACTION_MY_PACKAGE_REPLACED->rescheduleEnabledVirtusReminders(context)
+   Intent.ACTION_BOOT_COMPLETED,Intent.ACTION_TIME_CHANGED,Intent.ACTION_TIMEZONE_CHANGED,Intent.ACTION_MY_PACKAGE_REPLACED,"android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"->rescheduleEnabledVirtusReminders(context)
   }
  }
 }
