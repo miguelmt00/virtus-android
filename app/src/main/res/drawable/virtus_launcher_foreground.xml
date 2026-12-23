@@ -4,15 +4,15 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Gothic heraldic shield, drawn as clean flat vector geometry. -->
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#D8AF62"
-        android:strokeWidth="3.5"
-        android:pathData="M54,10 A44,44 0,1 1,53.99 10" />
+        android:fillColor="#C2A074"
+        android:pathData="M54,8 C66,18 79,21 94,23 L94,49 C94,71 79,88 54,101 C29,88 14,71 14,49 L14,23 C29,21 42,18 54,8 Z" />
     <path
-        android:fillColor="#D8AF62"
-        android:pathData="M43,20 L65,20 L65,41 L88,41 L88,63 L65,63 L65,88 L43,88 L43,63 L20,63 L20,41 L43,41 Z" />
+        android:fillColor="#F4EBDC"
+        android:pathData="M54,13 C66,22 77,25 89,27 L89,49 C89,69 75,84 54,96 C33,84 19,69 19,49 L19,27 C31,25 42,22 54,13 Z" />
+    <!-- Red Cross Pattée: flared outer arms and a compact central junction. -->
     <path
-        android:fillColor="#F5D58A"
-        android:pathData="M46,24 L62,24 L62,44 L84,44 L84,60 L62,60 L62,84 L46,84 L46,60 L24,60 L24,44 L46,44 Z" />
+        android:fillColor="#A51F32"
+        android:pathData="M45,24 L63,24 C62,34 64,40 70,45 C76,43 82,42 88,42 L88,60 C78,60 72,62 67,68 C69,74 70,80 70,86 L52,86 C52,76 50,70 44,65 C38,70 36,76 36,86 L18,86 C18,76 20,70 25,64 C20,60 18,55 18,48 L18,42 C28,42 34,44 41,48 C46,42 47,35 45,24 Z" />
 </vector>
