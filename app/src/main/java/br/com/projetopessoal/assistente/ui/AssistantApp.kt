@@ -98,6 +98,12 @@ private fun priorityOrder(priority: String): Int = when (priority) {
 }
 
 
+private data class VirtusProjectStep(
+    val id: String = UUID.randomUUID().toString(),
+    val title: String,
+    val done: Boolean = false
+)
+
 private data class VirtusEntry(
     val id: String = UUID.randomUUID().toString(),
     val title: String,
@@ -106,6 +112,7 @@ private data class VirtusEntry(
     val date: String = "",
     val time: String = "",
     val priority: String = "Média",
+    val steps: List<VirtusProjectStep> = emptyList(),
     val done: Boolean = false,
     val progress: Int = 0,
     val totalPages: Int = 0,
@@ -129,6 +136,21 @@ private fun loadEntries(context: Context, key: String): List<VirtusEntry> {
                         date = item.optString("date", ""),
                         time = item.optString("time", ""),
                         priority = item.optString("priority", "Média").takeIf { it in listOf("Baixa", "Média", "Alta") } ?: "Média",
+                        steps = item.optJSONArray("steps")?.let { stepsJson ->
+                            buildList {
+                                for (stepIndex in 0 until stepsJson.length()) {
+                                    val step = stepsJson.optJSONObject(stepIndex) ?: continue
+                                    val stepTitle = step.optString("title", "").trim()
+                                    if (stepTitle.isNotBlank()) add(
+                                        VirtusProjectStep(
+                                            id = step.optString("id", UUID.randomUUID().toString()),
+                                            title = stepTitle,
+                                            done = step.optBoolean("done", false)
+                                        )
+                                    )
+                                }
+                            }
+                        } ?: emptyList(),
                         done = item.optBoolean("done", false),
                         progress = item.optInt("progress", 0).coerceIn(0, 100),
                         totalPages = item.optInt("totalPages", 0).coerceAtLeast(0),
@@ -154,6 +176,16 @@ private fun saveEntries(context: Context, key: String, entries: List<VirtusEntry
                 .put("date", entry.date)
                 .put("time", entry.time)
                 .put("priority", entry.priority)
+                .put("steps", JSONArray().apply {
+                    entry.steps.forEach { step ->
+                        put(
+                            JSONObject()
+                                .put("id", step.id)
+                                .put("title", step.title)
+                                .put("done", step.done)
+                        )
+                    }
+                })
                 .put("done", entry.done)
                 .put("progress", entry.progress)
                 .put("totalPages", entry.totalPages)
@@ -565,6 +597,8 @@ private fun EntrySectionScreen(
     var intentionFilter by remember { mutableStateOf("Todas") }
     var agendaFilter by remember { mutableStateOf("Todos") }
     var taskFilter by remember { mutableStateOf("Todas") }
+    var readingFilter by remember { mutableStateOf("Todas") }
+    var projectFilter by remember { mutableStateOf("Todos") }
     val today = LocalDate.now()
     val weekStart = today.with(DayOfWeek.MONDAY)
     val weekEnd = weekStart.plusDays(6)
@@ -589,6 +623,27 @@ private fun EntrySectionScreen(
             compareBy<VirtusEntry> { it.done }
                 .thenBy { priorityOrder(it.priority) }
                 .thenBy { parseEntryDate(it.date) ?: LocalDate.MAX }
+                .thenBy { it.title.lowercase() }
+        )
+        3 -> when (readingFilter) {
+            "Em leitura" -> entries.filter { !it.done && !(it.totalPages > 0 && it.currentPage >= it.totalPages) }
+            "Concluídas" -> entries.filter { it.done || (it.totalPages > 0 && it.currentPage >= it.totalPages) }
+            "Meta atrasada" -> entries.filter {
+                !it.done && !(it.totalPages > 0 && it.currentPage >= it.totalPages) &&
+                    parseEntryDate(it.date)?.isBefore(today) == true
+            }
+            else -> entries
+        }.sortedWith(
+            compareBy<VirtusEntry> { it.done || (it.totalPages > 0 && it.currentPage >= it.totalPages) }
+                .thenBy { parseEntryDate(it.date) ?: LocalDate.MAX }
+                .thenBy { it.title.lowercase() }
+        )
+        4 -> when (projectFilter) {
+            "Em andamento" -> entries.filter { !it.done }
+            "Concluídos" -> entries.filter { it.done }
+            else -> entries
+        }.sortedWith(
+            compareBy<VirtusEntry> { it.done }
                 .thenBy { it.title.lowercase() }
         )
         5 -> entries.filter {
@@ -656,6 +711,36 @@ private fun EntrySectionScreen(
                 }
             }
         }
+        if (section == 3) {
+            item {
+                val completed = entries.count { it.done || (it.totalPages > 0 && it.currentPage >= it.totalPages) }
+                val inProgress = entries.size - completed
+                val overdue = entries.count {
+                    !it.done && !(it.totalPages > 0 && it.currentPage >= it.totalPages) &&
+                        parseEntryDate(it.date)?.isBefore(today) == true
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SummaryCard("Em leitura", inProgress.toString(), Modifier.weight(1f))
+                        SummaryCard("Concluídas", completed.toString(), Modifier.weight(1f))
+                        SummaryCard("Metas atrasadas", overdue.toString(), Modifier.weight(1f))
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf("Todas", "Em leitura", "Concluídas", "Meta atrasada").forEach { option ->
+                            FilterChip(
+                                selected = readingFilter == option,
+                                onClick = { readingFilter = option },
+                                label = { Text(option, fontSize = 10.sp) }
+                            )
+                        }
+                    }
+                    Text("O progresso é calculado pelas páginas lidas e a meta pode ser acompanhada pela data definida.", color = Muted, fontSize = 11.sp)
+                }
+            }
+        }
         if (section == 2) {
             item {
                 val pending = entries.count { !it.done }
@@ -680,6 +765,34 @@ private fun EntrySectionScreen(
                         }
                     }
                     Text("Prioridade alta aparece primeiro entre as tarefas em aberto.", color = Muted, fontSize = 11.sp)
+                }
+            }
+        }
+        if (section == 4) {
+            item {
+                val completed = entries.count { it.done }
+                val inProgress = entries.size - completed
+                val completedSteps = entries.sumOf { project -> project.steps.count { it.done } }
+                val totalSteps = entries.sumOf { it.steps.size }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SummaryCard("Em andamento", inProgress.toString(), Modifier.weight(1f))
+                        SummaryCard("Concluídos", completed.toString(), Modifier.weight(1f))
+                        SummaryCard("Etapas", "$completedSteps/$totalSteps", Modifier.weight(1f))
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf("Todos", "Em andamento", "Concluídos").forEach { option ->
+                            FilterChip(
+                                selected = projectFilter == option,
+                                onClick = { projectFilter = option },
+                                label = { Text(option, fontSize = 10.sp) }
+                            )
+                        }
+                    }
+                    Text("Divida cada projeto em etapas e acompanhe a conclusão sem perder o histórico.", color = Muted, fontSize = 11.sp)
                 }
             }
         }
@@ -769,7 +882,12 @@ private fun EntrySectionScreen(
                         4 -> "Você ainda não cadastrou projetos"
                         else -> "Nenhuma intenção cadastrada"
                     },
-                    if (section == 5 && entries.isNotEmpty()) "Não há intenções nesta categoria de visualização." else "Toque no botão acima para adicionar seu primeiro registro."
+                    when {
+                        section == 5 && entries.isNotEmpty() -> "Não há intenções nesta categoria de visualização."
+                        section == 3 && entries.isNotEmpty() -> "Nenhuma leitura corresponde a este filtro."
+                        section == 4 && entries.isNotEmpty() -> "Nenhum projeto corresponde a este filtro."
+                        else -> "Toque no botão acima para adicionar seu primeiro registro."
+                    }
                 )
             }
         } else {
@@ -804,7 +922,7 @@ private fun EntryCard(
             modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (section == 2 || section == 4 || section == 5) {
+            if (section == 2 || section == 5 || (section == 4 && entry.steps.isEmpty())) {
                 Checkbox(
                     checked = entry.done,
                     onCheckedChange = { onChange(entry.copy(done = it)) }
@@ -814,6 +932,7 @@ private fun EntryCard(
                     imageVector = when (section) {
                         1 -> Icons.Default.CalendarMonth
                         3 -> Icons.Default.MenuBook
+                        4 -> Icons.Default.Folder
                         else -> Icons.Default.Favorite
                     },
                     contentDescription = null,
@@ -848,7 +967,9 @@ private fun EntryCard(
                 } else if (section == 3) {
                     val total = entry.totalPages
                     val current = entry.currentPage.coerceIn(0, total.coerceAtLeast(0))
+                    val completed = entry.done || (total > 0 && current >= total)
                     if (total > 0) Text("Página $current de $total", color = Wine, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    Text(if (completed) "Leitura concluída" else if (entry.date.isNotBlank() && parseEntryDate(entry.date)?.isBefore(LocalDate.now()) == true) "Meta de leitura atrasada" else "Em leitura", color = if (completed) Wine else Muted, fontSize = 11.sp)
                     if (entry.date.isNotBlank()) Text("Meta: ${entry.date}", color = Ink.copy(alpha = .62f), fontSize = 11.sp)
                 } else if (section == 4) {
                     Text(if (entry.done) "Concluído" else "Em andamento", color = Wine, fontSize = 12.sp)
@@ -860,7 +981,7 @@ private fun EntryCard(
                     Text(entry.description, color = Ink.copy(alpha = .68f), fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
                 if (section == 3) {
-                    val calculatedProgress = if (entry.totalPages > 0) ((entry.currentPage.coerceIn(0, entry.totalPages) * 100f) / entry.totalPages).toInt() else entry.progress
+                    val calculatedProgress = if (entry.done) 100 else if (entry.totalPages > 0) ((entry.currentPage.coerceIn(0, entry.totalPages) * 100f) / entry.totalPages).toInt() else entry.progress
                     Spacer(Modifier.height(5.dp))
                     LinearProgressIndicator(
                         progress = calculatedProgress / 100f,
@@ -870,6 +991,54 @@ private fun EntryCard(
                     )
                     Text("$calculatedProgress% lido", color = Ink.copy(alpha = .65f), fontSize = 11.sp)
                 }
+                if (section == 4 && entry.steps.isNotEmpty()) {
+                    val doneSteps = entry.steps.count { it.done }
+                    Text("$doneSteps de ${entry.steps.size} etapas concluídas", color = Wine, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    LinearProgressIndicator(
+                        progress = doneSteps.toFloat() / entry.steps.size.toFloat(),
+                        modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
+                        color = Wine,
+                        trackColor = Ivory
+                    )
+                    entry.steps.forEach { step ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = step.done,
+                                onCheckedChange = { checked ->
+                                    val updatedSteps = entry.steps.map { currentStep ->
+                                        if (currentStep.id == step.id) currentStep.copy(done = checked) else currentStep
+                                    }
+                                    onChange(entry.copy(steps = updatedSteps, done = updatedSteps.isNotEmpty() && updatedSteps.all { it.done }))
+                                }
+                            )
+                            Text(
+                                step.title,
+                                modifier = Modifier.weight(1f),
+                                color = if (step.done) Muted else Ink,
+                                textDecoration = if (step.done) TextDecoration.LineThrough else null,
+                                fontSize = 12.sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+            if (section == 3) {
+                val total = entry.totalPages
+                val isCompleted = entry.done || (total > 0 && entry.currentPage >= total)
+                Checkbox(
+                    checked = isCompleted,
+                    onCheckedChange = { checked ->
+                        val nextPage = when {
+                            checked && total > 0 -> total
+                            !checked && total > 0 && entry.currentPage >= total -> (total - 1).coerceAtLeast(0)
+                            else -> entry.currentPage
+                        }
+                        val nextProgress = if (total > 0) ((nextPage.coerceIn(0, total) * 100f) / total).toInt() else entry.progress
+                        onChange(entry.copy(done = checked, currentPage = nextPage, progress = nextProgress))
+                    }
+                )
             }
             IconButton(onClick = onEdit) {
                 Icon(Icons.Default.Edit, contentDescription = "Editar", tint = Wine)
@@ -894,6 +1063,13 @@ private fun EntryEditorDialog(
     var date by remember(initial?.id) { mutableStateOf(initial?.date.orEmpty()) }
     var time by remember(initial?.id) { mutableStateOf(initial?.time.orEmpty()) }
     var priority by remember(initial?.id) { mutableStateOf(initial?.priority ?: "Média") }
+    var projectStepsText by remember(initial?.id) { mutableStateOf(initial?.steps?.joinToString("\n") { it.title }.orEmpty()) }
+    val existingSteps = initial?.steps.orEmpty()
+    val projectSteps = projectStepsText.lines()
+        .map { it.trim() }
+        .filter { it.isNotBlank() }
+        .distinctBy { it.lowercase() }
+        .map { stepTitle -> existingSteps.firstOrNull { it.title.equals(stepTitle, ignoreCase = true) }?.copy(title = stepTitle) ?: VirtusProjectStep(title = stepTitle) }
     var totalPages by remember(initial?.id) { mutableStateOf(initial?.totalPages?.takeIf { it > 0 }?.toString().orEmpty()) }
     var currentPage by remember(initial?.id) { mutableStateOf(initial?.currentPage?.toString() ?: "0") }
     val total = totalPages.toIntOrNull()?.coerceAtLeast(0) ?: 0
@@ -976,6 +1152,16 @@ private fun EntryEditorDialog(
                         }
                     }
                 }
+                if (section == 4) {
+                    OutlinedTextField(
+                        value = projectStepsText,
+                        onValueChange = { projectStepsText = it },
+                        label = { Text("Etapas do projeto") },
+                        supportingText = { Text("Escreva uma etapa por linha. Depois você poderá marcar cada uma como concluída.") },
+                        minLines = 3,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
                 if (section == 3) {
                     OutlinedTextField(
                         value = totalPages,
@@ -1033,7 +1219,12 @@ private fun EntryEditorDialog(
                             date = date.trim(),
                             time = time.trim(),
                             priority = if (section == 2) priority else initial?.priority ?: "Média",
-                            done = initial?.done ?: false,
+                            steps = if (section == 4) projectSteps else existingSteps,
+                            done = when {
+                                section == 3 -> total > 0 && current >= total
+                                section == 4 && projectSteps.isNotEmpty() -> projectSteps.all { it.done }
+                                else -> initial?.done ?: false
+                            },
                             progress = if (section == 3) calculatedProgress else initial?.progress ?: 0,
                             totalPages = if (section == 3) total else initial?.totalPages ?: 0,
                             currentPage = if (section == 3) current.coerceAtMost(total) else initial?.currentPage ?: 0
