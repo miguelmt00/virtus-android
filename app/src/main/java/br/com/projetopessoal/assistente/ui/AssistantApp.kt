@@ -71,6 +71,10 @@ import androidx.compose.ui.unit.sp
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.YearMonth
 
 private val Wine = Color(0xFF511F31)
 private val Gold = Color(0xFFC2A074)
@@ -80,6 +84,19 @@ private val Paper = Color(0xFFFFFCF5)
 private val Muted = Color(0xFF7B6B6B)
 private const val PREFS_NAME = "virtus_local_data"
 
+private fun parseEntryDate(value: String): LocalDate? =
+    value.trim().takeIf { it.isNotBlank() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+private fun parseEntryTime(value: String): LocalTime? =
+    value.trim().takeIf { it.isNotBlank() }?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
+
+private fun priorityOrder(priority: String): Int = when (priority) {
+    "Alta" -> 0
+    "Média" -> 1
+    else -> 2
+}
+
+
 private data class VirtusEntry(
     val id: String = UUID.randomUUID().toString(),
     val title: String,
@@ -87,6 +104,7 @@ private data class VirtusEntry(
     val category: String = "Pessoal",
     val date: String = "",
     val time: String = "",
+    val priority: String = "Média",
     val done: Boolean = false,
     val progress: Int = 0,
     val totalPages: Int = 0,
@@ -109,6 +127,7 @@ private fun loadEntries(context: Context, key: String): List<VirtusEntry> {
                         category = item.optString("category", "Pessoal"),
                         date = item.optString("date", ""),
                         time = item.optString("time", ""),
+                        priority = item.optString("priority", "Média").takeIf { it in listOf("Baixa", "Média", "Alta") } ?: "Média",
                         done = item.optBoolean("done", false),
                         progress = item.optInt("progress", 0).coerceIn(0, 100),
                         totalPages = item.optInt("totalPages", 0).coerceAtLeast(0),
@@ -133,6 +152,7 @@ private fun saveEntries(context: Context, key: String, entries: List<VirtusEntry
                 .put("category", entry.category)
                 .put("date", entry.date)
                 .put("time", entry.time)
+                .put("priority", entry.priority)
                 .put("done", entry.done)
                 .put("progress", entry.progress)
                 .put("totalPages", entry.totalPages)
@@ -542,7 +562,44 @@ private fun EntrySectionScreen(
     onOpenReminders: () -> Unit
 ) {
     var intentionFilter by remember { mutableStateOf("Todas") }
-    val visibleEntries = if (section == 5) entries.filter { when (intentionFilter) { "Ativas" -> !it.done; "Atendidas" -> it.done; else -> true } } else entries
+    var agendaFilter by remember { mutableStateOf("Todos") }
+    var taskFilter by remember { mutableStateOf("Todas") }
+    val today = LocalDate.now()
+    val weekStart = today.with(DayOfWeek.MONDAY)
+    val weekEnd = weekStart.plusDays(6)
+    val periodEntries = when (section) {
+        1 -> when (agendaFilter) {
+            "Hoje" -> entries.filter { parseEntryDate(it.date) == today }
+            "Semana" -> entries.filter { parseEntryDate(it.date)?.let { date -> !date.isBefore(weekStart) && !date.isAfter(weekEnd) } == true }
+            "Mês" -> entries.filter { parseEntryDate(it.date)?.let { date -> YearMonth.from(date) == YearMonth.from(today) } == true }
+            "Atrasados" -> entries.filter { parseEntryDate(it.date)?.isBefore(today) == true }
+            else -> entries
+        }.sortedWith(
+            compareBy<VirtusEntry> { parseEntryDate(it.date) ?: LocalDate.MAX }
+                .thenBy { parseEntryTime(it.time) ?: LocalTime.MAX }
+                .thenBy { it.title.lowercase() }
+        )
+        2 -> when (taskFilter) {
+            "Pendentes" -> entries.filter { !it.done }
+            "Concluídas" -> entries.filter { it.done }
+            "Atrasadas" -> entries.filter { !it.done && parseEntryDate(it.date)?.isBefore(today) == true }
+            else -> entries
+        }.sortedWith(
+            compareBy<VirtusEntry> { it.done }
+                .thenBy { priorityOrder(it.priority) }
+                .thenBy { parseEntryDate(it.date) ?: LocalDate.MAX }
+                .thenBy { it.title.lowercase() }
+        )
+        5 -> entries.filter {
+            when (intentionFilter) {
+                "Ativas" -> !it.done
+                "Atendidas" -> it.done
+                else -> true
+            }
+        }
+        else -> entries
+    }
+    val visibleEntries = periodEntries
     val title = when (section) {
         1 -> "Agenda"
         2 -> "Tarefas"
@@ -567,6 +624,63 @@ private fun EntrySectionScreen(
             Text("VIRTUS · ${title.uppercase()}", color = Wine, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.7.sp)
             Text(title, color = Ink, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
             Text(subtitle, color = Ink.copy(alpha = .7f), fontSize = 14.sp)
+        }
+        if (section == 1) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${visibleEntries.size} compromisso(s) neste período", color = Muted, fontSize = 12.sp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf("Todos", "Hoje", "Semana", "Mês", "Atrasados").forEach { option ->
+                            FilterChip(
+                                selected = agendaFilter == option,
+                                onClick = { agendaFilter = option },
+                                label = { Text(option, fontSize = 10.sp) }
+                            )
+                        }
+                    }
+                    Text(
+                        when (agendaFilter) {
+                            "Hoje" -> "Compromissos marcados para hoje."
+                            "Semana" -> "De segunda a domingo desta semana."
+                            "Mês" -> "Compromissos deste mês."
+                            "Atrasados" -> "Datas anteriores a hoje; revise ou atualize seus compromissos."
+                            else -> "Organizados por data e horário, com itens sem data ao final."
+                        },
+                        color = Muted,
+                        fontSize = 11.sp
+                    )
+                }
+            }
+        }
+        if (section == 2) {
+            item {
+                val pending = entries.count { !it.done }
+                val completed = entries.count { it.done }
+                val overdue = entries.count { !it.done && parseEntryDate(it.date)?.isBefore(today) == true }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SummaryCard("Pendentes", pending.toString(), Modifier.weight(1f))
+                        SummaryCard("Concluídas", completed.toString(), Modifier.weight(1f))
+                        SummaryCard("Atrasadas", overdue.toString(), Modifier.weight(1f))
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf("Todas", "Pendentes", "Concluídas", "Atrasadas").forEach { option ->
+                            FilterChip(
+                                selected = taskFilter == option,
+                                onClick = { taskFilter = option },
+                                label = { Text(option, fontSize = 10.sp) }
+                            )
+                        }
+                    }
+                    Text("Prioridade alta aparece primeiro entre as tarefas em aberto.", color = Muted, fontSize = 11.sp)
+                }
+            }
         }
         if (section == 5) {
             item {
@@ -718,8 +832,18 @@ private fun EntryCard(
                 if (section == 1) {
                     val dateTime = listOf(entry.date, entry.time).filter { it.isNotBlank() }.joinToString(" · ")
                     if (dateTime.isNotBlank()) Text(dateTime, color = Wine, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                } else if (section == 2 && entry.date.isNotBlank()) {
-                    Text("Prazo: ${entry.date}", color = Wine, fontSize = 12.sp)
+                } else if (section == 2) {
+                    if (entry.date.isNotBlank()) {
+                        val dueDate = parseEntryDate(entry.date)
+                        Text(
+                            if (!entry.done && dueDate?.isBefore(LocalDate.now()) == true) "Atrasada · prazo: ${entry.date}"
+                            else "Prazo: ${entry.date}",
+                            color = if (!entry.done && dueDate?.isBefore(LocalDate.now()) == true) Wine else Ink.copy(alpha = .72f),
+                            fontSize = 12.sp,
+                            fontWeight = if (!entry.done && dueDate?.isBefore(LocalDate.now()) == true) FontWeight.SemiBold else FontWeight.Normal
+                        )
+                    }
+                    Text("Prioridade: ${entry.priority}", color = Wine, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 } else if (section == 3) {
                     val total = entry.totalPages
                     val current = entry.currentPage.coerceIn(0, total.coerceAtLeast(0))
@@ -768,6 +892,7 @@ private fun EntryEditorDialog(
     var category by remember(initial?.id) { mutableStateOf(initial?.category ?: "Pessoal") }
     var date by remember(initial?.id) { mutableStateOf(initial?.date.orEmpty()) }
     var time by remember(initial?.id) { mutableStateOf(initial?.time.orEmpty()) }
+    var priority by remember(initial?.id) { mutableStateOf(initial?.priority ?: "Média") }
     var totalPages by remember(initial?.id) { mutableStateOf(initial?.totalPages?.takeIf { it > 0 }?.toString().orEmpty()) }
     var currentPage by remember(initial?.id) { mutableStateOf(initial?.currentPage?.toString() ?: "0") }
     val total = totalPages.toIntOrNull()?.coerceAtLeast(0) ?: 0
@@ -816,6 +941,10 @@ private fun EntryEditorDialog(
                             })
                         },
                         placeholder = { Text("2026-12-31") },
+                        supportingText = {
+                            if (date.isNotBlank() && parseEntryDate(date) == null) Text("Use uma data válida no formato AAAA-MM-DD.")
+                        },
+                        isError = date.isNotBlank() && parseEntryDate(date) == null,
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -823,12 +952,28 @@ private fun EntryEditorDialog(
                 if (section == 1) {
                     OutlinedTextField(
                         value = time,
-                        onValueChange = { time = it },
+                        onValueChange = { time = it.filter { char -> char.isDigit() || char == ':' }.take(5) },
                         label = { Text("Horário (HH:MM)") },
                         placeholder = { Text("14:30") },
+                        supportingText = {
+                            if (time.isNotBlank() && parseEntryTime(time) == null) Text("Use um horário válido no formato HH:MM.")
+                        },
+                        isError = time.isNotBlank() && parseEntryTime(time) == null,
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
+                }
+                if (section == 2) {
+                    Text("Prioridade da tarefa", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        listOf("Baixa", "Média", "Alta").forEach { option ->
+                            FilterChip(
+                                selected = priority == option,
+                                onClick = { priority = option },
+                                label = { Text(option) }
+                            )
+                        }
+                    }
                 }
                 if (section == 3) {
                     OutlinedTextField(
@@ -886,6 +1031,7 @@ private fun EntryEditorDialog(
                             category = if (section == 5) category.trim().ifBlank { "Pessoal" } else initial?.category ?: "Pessoal",
                             date = date.trim(),
                             time = time.trim(),
+                            priority = if (section == 2) priority else initial?.priority ?: "Média",
                             done = initial?.done ?: false,
                             progress = if (section == 3) calculatedProgress else initial?.progress ?: 0,
                             totalPages = if (section == 3) total else initial?.totalPages ?: 0,
@@ -893,7 +1039,7 @@ private fun EntryEditorDialog(
                         )
                     )
                 },
-                enabled = title.isNotBlank() && (section != 3 || (total > 0 && current in 0..total))
+                enabled = title.isNotBlank() && (date.isBlank() || parseEntryDate(date) != null) && (section != 1 || time.isBlank() || parseEntryTime(time) != null) && (section != 3 || (total > 0 && current in 0..total))
             ) { Text("Salvar") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } }
