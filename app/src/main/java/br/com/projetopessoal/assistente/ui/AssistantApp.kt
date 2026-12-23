@@ -197,11 +197,11 @@ private fun saveEntries(context: Context, key: String, entries: List<VirtusEntry
 }
 
 @Composable
-fun AssistantApp() {
+fun AssistantApp(openRosaryInitially: Boolean = false) {
     val context = LocalContext.current
     var selected by remember { mutableIntStateOf(0) }
     var showLiturgicalCalendar by remember { mutableStateOf(false) }
-    var showRosaryGuide by remember { mutableStateOf(false) }
+    var showRosaryGuide by remember { mutableStateOf(openRosaryInitially) }
     var showReminderSettings by remember { mutableStateOf(false) }
     var returnSection by remember { mutableIntStateOf(0) }
 
