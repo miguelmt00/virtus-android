@@ -565,25 +565,60 @@ private fun EntrySectionScreen(
         if (section == 5) {
             item {
                 Card(
-                    modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenCalendar),
                     colors = CardDefaults.cardColors(containerColor = Wine),
+                    shape = RoundedCornerShape(22.dp)
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        Text("CAMINHO ESPIRITUAL", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                        Text(
+                            "Permaneça perto de Deus.",
+                            color = Ivory,
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Serif
+                        )
+                        Text(
+                            "Encontre aqui um espaço para a oração, a Palavra e a vida litúrgica da Igreja.",
+                            color = Ivory.copy(alpha = .84f),
+                            fontSize = 13.sp
+                        )
+                    }
+                }
+            }
+            item { SectionHeading("Oração e devoção") }
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenCalendar),
+                    colors = CardDefaults.cardColors(containerColor = Paper),
                     shape = RoundedCornerShape(18.dp)
                 ) {
-                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = Gold, modifier = Modifier.size(28.dp))
+                    Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = Wine, modifier = Modifier.size(27.dp))
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("Calendário litúrgico", color = Ivory, fontWeight = FontWeight.SemiBold)
-                            Text("Conheça os santos, festas e solenidades de cada dia.", color = Ivory.copy(alpha = .82f), fontSize = 11.sp)
+                            Text("Calendário litúrgico", color = Wine, fontWeight = FontWeight.SemiBold)
+                            Text("Santos, solenidades, festas e memórias da Igreja.", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
                         }
-                        Icon(Icons.Default.ChevronRight, contentDescription = "Abrir calendário", tint = Gold)
+                        Icon(Icons.Default.ChevronRight, contentDescription = "Abrir calendário", tint = Wine)
                     }
                 }
             }
             item { RosaryFeatureCard(onClick = onOpenRosary) }
             item { ReminderFeatureCard(onClick = onOpenReminders) }
+            item { SectionHeading("Palavra e formação") }
             item { LectioDivinaCard(context) }
             item { SectionHeading("Intenções de oração") }
+            item {
+                Text(
+                    if (entries.isEmpty()) "Guarde aqui os nomes, necessidades e agradecimentos que deseja apresentar a Deus."
+                    else "${entries.size} intenção(ões) registrada(s). Reze por cada uma com perseverança.",
+                    color = Muted,
+                    fontSize = 12.sp
+                )
+            }
         }
         item {
             Button(onClick = onAdd, modifier = Modifier.fillMaxWidth()) {
