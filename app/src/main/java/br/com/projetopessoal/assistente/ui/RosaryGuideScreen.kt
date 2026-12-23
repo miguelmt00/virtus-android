@@ -77,7 +77,7 @@ internal fun RosaryGuideScreen(modifier:Modifier=Modifier,onBack:()->Unit,onPray
  val safeIndex=stepIndex.coerceIn(0,steps.lastIndex)
  val current=steps[safeIndex]
  val progress=(safeIndex+1).toFloat()/steps.size.toFloat()
- val completedMysteries=steps.take(safeIndex+1).count{it.title.startsWith("Mistério ")}
+ val completedMysteries=steps.take(safeIndex+1).count{it.title=="Glória ao Pai" && it.section.contains("Dezena")}
  val totalMysteries=if(mode=="Rosário")20 else 5
 
  Column(modifier.fillMaxSize().padding(horizontal=20.dp,vertical=18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
@@ -116,7 +116,7 @@ internal fun RosaryGuideScreen(modifier:Modifier=Modifier,onBack:()->Unit,onPray
     Text("Etapa ${safeIndex+1} de ${steps.size}",color=RosaryIvory.copy(alpha=.72f),fontSize=11.sp)
     LinearProgressIndicator(progress=progress,modifier=Modifier.fillMaxWidth(),color=RosaryGold,trackColor=RosaryIvory.copy(alpha=.2f))
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
-     Text("Mistérios contemplados",color=RosaryIvory.copy(alpha=.78f),fontSize=11.sp)
+     Text("Dezenas concluídas",color=RosaryIvory.copy(alpha=.78f),fontSize=11.sp)
      Text("$completedMysteries de $totalMysteries",color=RosaryGold,fontSize=11.sp,fontWeight=FontWeight.SemiBold)
     }
    }
