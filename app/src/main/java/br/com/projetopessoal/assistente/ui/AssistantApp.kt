@@ -786,7 +786,7 @@ private fun SpiritualConsistencyCard(context: Context) {
             Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("SUA JORNADA ESPIRITUAL", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            Text("ACOMPANHAMENTO INTELIGENTE", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
             Text(
                 if (snapshot.currentStreak == 0) "Comece sua sequência de oração."
                 else "${snapshot.currentStreak} ${if (snapshot.currentStreak == 1) "dia" else "dias"} de constância",
@@ -797,8 +797,12 @@ private fun SpiritualConsistencyCard(context: Context) {
                 color = Ink.copy(alpha = .68f), fontSize = 12.sp
             )
             Text(
-                if (snapshot.checkedInToday) "Seu momento de oração de hoje já foi registrado."
-                else "Registre seu momento de oração quando concluir sua prática espiritual.",
+                when {
+                    snapshot.checkedInToday -> "Seu momento de oração de hoje já foi registrado."
+                    snapshot.daysThisWeek == 0 -> "Ainda dá tempo de reservar alguns minutos para Deus hoje."
+                    snapshot.daysThisWeek < 4 -> "Um pequeno momento diário ajuda a construir uma rotina possível."
+                    else -> "Você está cultivando uma boa constância. Continue no seu ritmo."
+                },
                 color = Ink.copy(alpha = .72f), fontSize = 12.sp
             )
             Button(
