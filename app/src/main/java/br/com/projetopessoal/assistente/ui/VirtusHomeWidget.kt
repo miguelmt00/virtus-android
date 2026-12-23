@@ -10,6 +10,7 @@ import android.graphics.RectF
 import android.util.Base64
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
@@ -29,15 +30,13 @@ import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
-import androidx.glance.layout.defaultWeight
 import androidx.glance.layout.height
+import androidx.glance.layout.width
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import androidx.glance.unit.dp
-import androidx.glance.unit.sp
 import br.com.projetopessoal.assistente.MainActivity
 import java.time.LocalDate
 import java.time.LocalTime
@@ -113,7 +112,7 @@ class VirtusHomeWidget : GlanceAppWidget() {
                             modifier = GlanceModifier.size(88.dp)
                         )
                     }
-                    Column(modifier = GlanceModifier.defaultWeight().padding(start = 7.dp)) {
+                    Column(modifier = GlanceModifier.width(104.dp).padding(start = 7.dp)) {
                         Text(greeting.uppercase(Locale("pt", "BR")), style = TextStyle(color = ColorProvider(Color(0xFFC2A074)), fontSize = 10.sp))
                         Text("Sua caminhada de fé", style = TextStyle(color = ColorProvider(Color(0xFFF4EBDC)), fontSize = 15.sp))
                         Text(date, style = TextStyle(color = ColorProvider(Color(0xFFE8DCCB)), fontSize = 10.sp))
@@ -139,7 +138,7 @@ class VirtusHomeWidget : GlanceAppWidget() {
                         "SEMANA",
                         style = TextStyle(color = ColorProvider(Color(0xFFC2A074)), fontSize = 9.sp)
                     )
-                    Spacer(GlanceModifier.defaultWeight())
+                    Spacer(GlanceModifier.width(6.dp))
                     Text(
                         (if (progress.checkedInToday) "Hoje concluído" else "Seu próximo momento começa hoje"),
                         style = TextStyle(color = ColorProvider(Color(0xFFF4EBDC)), fontSize = 9.sp)
