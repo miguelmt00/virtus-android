@@ -13,6 +13,7 @@ internal data class SpiritualProgressSnapshot(
     val currentStreak: Int,
     val longestStreak: Int,
     val daysThisWeek: Int,
+    val daysLast7Days: Int,
     val checkedInToday: Boolean
 )
 
@@ -61,11 +62,14 @@ internal object SpiritualProgressStore {
         val weekFields = WeekFields.of(Locale("pt", "BR"))
         val startOfWeek = today.with(weekFields.dayOfWeek(), 1)
         val daysThisWeek = dates.count { !it.isBefore(startOfWeek) && !it.isAfter(today) }
+        val sevenDaysAgo = today.minusDays(6)
+        val daysLast7Days = dates.count { !it.isBefore(sevenDaysAgo) && !it.isAfter(today) }
         val longest = maxOf(prefs.getInt("longest_streak", 0), streak)
         return SpiritualProgressSnapshot(
             currentStreak = streak,
             longestStreak = longest,
             daysThisWeek = daysThisWeek,
+            daysLast7Days = daysLast7Days,
             checkedInToday = today in dates
         )
     }
