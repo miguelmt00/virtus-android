@@ -1,6 +1,8 @@
 package br.com.projetopessoal.assistente.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -80,7 +82,8 @@ internal fun RosaryGuideScreen(modifier:Modifier=Modifier,onBack:()->Unit,onPray
  val completedMysteries=steps.take(safeIndex+1).count{it.title=="Glória ao Pai" && it.section.contains("Dezena")}
  val totalMysteries=if(mode=="Rosário")20 else 5
 
- Column(modifier.fillMaxSize().padding(horizontal=20.dp,vertical=18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+ Column(modifier.fillMaxSize().padding(horizontal=20.dp,vertical=18.dp)){
+  Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){
    IconButton(onClick=onBack){Icon(Icons.Default.ArrowBack,contentDescription="Voltar",tint=RosaryWine)}
    Column(Modifier.weight(1f)){
@@ -130,7 +133,8 @@ internal fun RosaryGuideScreen(modifier:Modifier=Modifier,onBack:()->Unit,onPray
   if(completed)Card(colors=CardDefaults.cardColors(containerColor=RosaryPaper),shape=RoundedCornerShape(16.dp)){
    Text("Momento de oração concluído e registrado na sua jornada espiritual. Que Deus fortaleça sua perseverança.",modifier=Modifier.padding(14.dp),color=RosaryWine,fontSize=13.sp,fontWeight=FontWeight.Medium)
   }
-  Spacer(Modifier.weight(1f))
+  }
+  Spacer(Modifier.height(12.dp))
   Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
    TextButton(onClick={if(stepIndex>0){stepIndex--;completed=false}},enabled=stepIndex>0){Icon(Icons.Default.ChevronLeft,contentDescription=null);Text("Anterior")}
    Button(onClick={
