@@ -108,8 +108,9 @@ private fun reminderActionPendingIntent(context: Context, id: String, action: St
  }
  return PendingIntent.getBroadcast(context, id.hashCode() + requestOffset, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 }
-internal fun showVirtusReminderNotification(context:Context,id:String) {
- val base=definition(id)?:return;ensureChannel(context)
+internal fun showVirtusReminderNotification(context:Context,id:String): Boolean {
+ val base=definition(id)?:return false
+ ensureChannel(context)
  val progress = SpiritualProgressStore.snapshot(context)
  val contextual = when {
   progress.checkedInToday -> " Seu momento de oração de hoje já foi registrado. Siga com tranquilidade."
@@ -117,25 +118,31 @@ internal fun showVirtusReminderNotification(context:Context,id:String) {
   else -> " Um pequeno momento, vivido com atenção, já pode fazer diferença."
  }
  val d = base.first to (base.second + contextual)
- if(Build.VERSION.SDK_INT>=33 && ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return
- if(!NotificationManagerCompat.from(context).areNotificationsEnabled())return
+ if(Build.VERSION.SDK_INT>=33 && ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return false
+ if(!NotificationManagerCompat.from(context).areNotificationsEnabled())return false
  val open=Intent(context,MainActivity::class.java).apply{flags=Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP}
  val pi=PendingIntent.getActivity(context,id.hashCode()+100,open,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
- val complete = reminderActionPendingIntent(context, id, ACTION_COMPLETE, 200)
- val snooze = reminderActionPendingIntent(context, id, ACTION_SNOOZE, 300)
- val n=NotificationCompat.Builder(context,CHANNEL)
+ val builder=NotificationCompat.Builder(context,CHANNEL)
   .setSmallIcon(android.R.drawable.ic_dialog_info)
   .setContentTitle(d.first)
   .setContentText(d.second)
   .setStyle(NotificationCompat.BigTextStyle().bigText(d.second))
   .setContentIntent(pi)
-  .addAction(android.R.drawable.ic_menu_my_calendar, "Registrar", complete)
-  .addAction(android.R.drawable.ic_lock_idle_alarm, "Adiar 10 min", snooze)
-  .setAutoCancel(true)
+ if(id!="test") {
+  val complete = reminderActionPendingIntent(context, id, ACTION_COMPLETE, 200)
+  val snooze = reminderActionPendingIntent(context, id, ACTION_SNOOZE, 300)
+  builder.addAction(android.R.drawable.ic_menu_my_calendar, "Registrar", complete)
+   .addAction(android.R.drawable.ic_lock_idle_alarm, "Adiar 10 min", snooze)
+ }
+ val notification=builder.setAutoCancel(true)
   .setPriority(NotificationCompat.PRIORITY_DEFAULT)
   .build()
- NotificationManagerCompat.from(context).notify(id.hashCode(),n)
+ return runCatching {
+  NotificationManagerCompat.from(context).notify(id.hashCode(),notification)
+  true
+ }.getOrDefault(false)
 }
+
 internal class VirtusReminderReceiver:BroadcastReceiver(){
  override fun onReceive(context:Context,intent:Intent?){
   when(intent?.action){
@@ -155,11 +162,23 @@ internal fun ReminderSettingsScreen(modifier:Modifier=Modifier,onBack:()->Unit){
  fun save(){
   val edit=context.getSharedPreferences(REMINDER_PREFS,Context.MODE_PRIVATE).edit()
   options.forEach{o->edit.putBoolean("${o.id}_enabled",o.enabled).putString("${o.id}_time",o.time)}
-  edit.commit()
+  if(!edit.commit()){
+   message="Não foi possível salvar as preferências. Tente novamente."
+   return
+  }
   options.forEach{o->if(o.enabled)scheduleVirtusReminder(context,o.id,o.time)else cancelVirtusReminder(context,o.id)}
-  message="Lembretes salvos nos horários escolhidos."
+  val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+   (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
+  message = if(exactAllowed) "Lembretes salvos e programados nos horários escolhidos."
+   else "Lembretes salvos. Para maior pontualidade, permita alarmes exatos nas configurações do Android."
  }
- val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted)save()else message="Ative as notificações do VIRTUS nas configurações do Android."}
+ val savePermission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->
+  if(granted)save() else message="Sem permissão de notificações, o Android não poderá exibir os lembretes."
+ }
+ val testPermission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->
+  message = if(granted && showVirtusReminderNotification(context,"test")) "Notificação de teste exibida. Confira a central de notificações."
+   else "A notificação não foi exibida. Verifique a permissão e as configurações de notificações do VIRTUS."
+ }
  Column(modifier.fillMaxSize().padding(horizontal=20.dp,vertical=18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
   Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick=onBack){Icon(Icons.Default.ArrowBack,contentDescription="Voltar",tint=Wine)};Column(Modifier.weight(1f)){Text("ROTINA ESPIRITUAL",color=Gold,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp);Text("Notificações",color=Ink,fontSize=25.sp,fontWeight=FontWeight.SemiBold)}}
   Text("Cada lembrete é programado pelo relógio do celular e recalculado após disparar, reiniciar o aparelho ou mudar o fuso.",color=Ink.copy(alpha=.72f),fontSize=13.sp)
@@ -173,7 +192,11 @@ internal fun ReminderSettingsScreen(modifier:Modifier=Modifier,onBack:()->Unit){
   if(message.isNotBlank())Text(message,color=Wine,fontSize=12.sp)
   Text("Para maior pontualidade, permita alarmes exatos. Sem essa autorização, o Android pode atrasar lembretes durante a economia de bateria.",color=Ink.copy(alpha=.62f),fontSize=11.sp)
   TextButton(onClick={if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.S){val i=Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply{data=Uri.parse("package:${context.packageName}")};runCatching{context.startActivity(i)}.onFailure{message="Não foi possível abrir as configurações de alarmes."}}else message="Este Android não exige essa autorização."},modifier=Modifier.align(Alignment.Start)){Text("Permitir horários mais precisos")}
-  Button(onClick={val valid=options.all{!it.enabled||runCatching{LocalTime.parse(it.time)}.isSuccess};if(valid){if(options.any{it.enabled}&&Build.VERSION.SDK_INT>=33&&ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)permission.launch(Manifest.permission.POST_NOTIFICATIONS)else save()}},modifier=Modifier.fillMaxWidth(),enabled=options.all{!it.enabled||runCatching{LocalTime.parse(it.time)}.isSuccess}){Text("Salvar lembretes")}
-  TextButton(onClick={if(Build.VERSION.SDK_INT>=33&&ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)permission.launch(Manifest.permission.POST_NOTIFICATIONS)else{showVirtusReminderNotification(context,"test");message="Notificação de teste enviada."}},modifier=Modifier.align(Alignment.End)){Text("Testar notificação")}
+  Button(onClick={val valid=options.all{!it.enabled||runCatching{LocalTime.parse(it.time)}.isSuccess};if(valid){if(options.any{it.enabled}&&Build.VERSION.SDK_INT>=33&&ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)savePermission.launch(Manifest.permission.POST_NOTIFICATIONS)else save()}},modifier=Modifier.fillMaxWidth(),enabled=options.all{!it.enabled||runCatching{LocalTime.parse(it.time)}.isSuccess}){Text("Salvar lembretes")}
+  TextButton(onClick={
+   if(Build.VERSION.SDK_INT>=33&&ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)testPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+   else message=if(showVirtusReminderNotification(context,"test")) "Notificação de teste exibida. Confira a central de notificações."
+   else "A notificação não foi exibida. Verifique a permissão e as configurações de notificações do VIRTUS."
+  },modifier=Modifier.align(Alignment.End)){Text("Testar notificação")}
  }
 }
