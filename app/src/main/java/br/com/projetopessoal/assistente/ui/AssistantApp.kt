@@ -274,7 +274,8 @@ fun AssistantApp() {
             )
             showRosaryGuide -> RosaryGuideScreen(
                 modifier = Modifier.padding(padding),
-                onBack = { showRosaryGuide = false }
+                onBack = { showRosaryGuide = false },
+                onPrayerCompleted = { activity -> SpiritualProgressStore.recordToday(context, activity) }
             )
             showReminderSettings -> ReminderSettingsScreen(
                 modifier = Modifier.padding(padding),
@@ -326,7 +327,8 @@ private fun HomeScreen(
     readings: List<VirtusEntry>,
     projects: List<VirtusEntry>,
     onNavigate: (Int) -> Unit,
-    onOpenCalendar: () -> Unit
+    onOpenCalendar: () -> Unit,
+    context: Context
 ) {
     val pendingTasks = tasks.count { !it.done }
     val completedTasks = tasks.count { it.done }
@@ -355,6 +357,7 @@ private fun HomeScreen(
             )
         }
         item { HomeDailyLiturgyCard(onOpenCalendar = onOpenCalendar) }
+        item { SpiritualConsistencyCard(context = context) }
         item {
             Card(
                 modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenCalendar),
@@ -426,7 +429,7 @@ private fun HomeScreen(
         }
         item {
             Text(
-                "VIRTUS · versão 0.5.0 · oração, leitura e calendário litúrgico",
+                "VIRTUS · versão 0.6.0 · oração, leitura e calendário litúrgico",
                 color = Ink.copy(alpha = .45f),
                 fontSize = 11.sp,
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
@@ -773,14 +776,51 @@ private fun HomeDailyLiturgyCard(onOpenCalendar: () -> Unit) {
 }
 
 @Composable
+private fun SpiritualConsistencyCard(context: Context) {
+    var snapshot by remember(context) { mutableStateOf(SpiritualProgressStore.snapshot(context)) }
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Paper),
+        shape = RoundedCornerShape(20.dp)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("SUA JORNADA ESPIRITUAL", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            Text(
+                if (snapshot.currentStreak == 0) "Comece sua sequência de oração."
+                else "${snapshot.currentStreak} ${if (snapshot.currentStreak == 1) "dia" else "dias"} de constância",
+                color = Wine, fontSize = 20.sp, fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                "Maior sequência: ${snapshot.longestStreak} dias · Nesta semana: ${snapshot.daysThisWeek}/7 dias",
+                color = Ink.copy(alpha = .68f), fontSize = 12.sp
+            )
+            Text(
+                if (snapshot.checkedInToday) "Seu momento de oração de hoje já foi registrado."
+                else "Registre seu momento de oração quando concluir sua prática espiritual.",
+                color = Ink.copy(alpha = .72f), fontSize = 12.sp
+            )
+            Button(
+                onClick = { snapshot = SpiritualProgressStore.recordToday(context, "checkin") },
+                enabled = !snapshot.checkedInToday,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (snapshot.checkedInToday) "Dia registrado" else "Registrar meu momento de oração")
+            }
+        }
+    }
+}
+
+@Composable
 private fun RosaryFeatureCard(onClick: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = Wine), shape = RoundedCornerShape(18.dp)) {
         Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.Favorite, contentDescription = null, tint = Gold, modifier = Modifier.size(27.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("Santo Terço guiado", color = Ivory, fontWeight = FontWeight.SemiBold)
-                Text("Mistérios do dia e acompanhamento de cada oração.", color = Ivory.copy(alpha = .82f), fontSize = 11.sp)
+                Text("Terço e Rosário guiados", color = Ivory, fontWeight = FontWeight.SemiBold)
+                Text("Escolha entre cinco dezenas ou o Rosário completo.", color = Ivory.copy(alpha = .82f), fontSize = 11.sp)
             }
             Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Gold)
         }
