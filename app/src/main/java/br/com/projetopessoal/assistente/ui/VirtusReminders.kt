@@ -120,6 +120,10 @@ internal fun showVirtusReminderNotification(context:Context,id:String): Boolean 
  val d = base.first to (base.second + contextual)
  if(Build.VERSION.SDK_INT>=33 && ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return false
  if(!NotificationManagerCompat.from(context).areNotificationsEnabled())return false
+ if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.O) {
+  val channel=(context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).getNotificationChannel(CHANNEL)
+  if(channel?.importance==NotificationManager.IMPORTANCE_NONE)return false
+ }
  val open=Intent(context,MainActivity::class.java).apply{flags=Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP}
  val pi=PendingIntent.getActivity(context,id.hashCode()+100,open,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
  val builder=NotificationCompat.Builder(context,CHANNEL)
