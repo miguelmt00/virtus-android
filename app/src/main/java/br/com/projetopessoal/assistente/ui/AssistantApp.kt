@@ -38,6 +38,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -83,6 +84,7 @@ private data class VirtusEntry(
     val id: String = UUID.randomUUID().toString(),
     val title: String,
     val description: String = "",
+    val category: String = "Pessoal",
     val date: String = "",
     val time: String = "",
     val done: Boolean = false,
@@ -104,6 +106,7 @@ private fun loadEntries(context: Context, key: String): List<VirtusEntry> {
                         id = item.optString("id", UUID.randomUUID().toString()),
                         title = item.optString("title", ""),
                         description = item.optString("description", ""),
+                        category = item.optString("category", "Pessoal"),
                         date = item.optString("date", ""),
                         time = item.optString("time", ""),
                         done = item.optBoolean("done", false),
@@ -127,6 +130,7 @@ private fun saveEntries(context: Context, key: String, entries: List<VirtusEntry
                 .put("id", entry.id)
                 .put("title", entry.title)
                 .put("description", entry.description)
+                .put("category", entry.category)
                 .put("date", entry.date)
                 .put("time", entry.time)
                 .put("done", entry.done)
@@ -537,6 +541,8 @@ private fun EntrySectionScreen(
     onOpenRosary: () -> Unit,
     onOpenReminders: () -> Unit
 ) {
+    var intentionFilter by remember { mutableStateOf("Todas") }
+    val visibleEntries = if (section == 5) entries.filter { when (intentionFilter) { "Ativas" -> !it.done; "Atendidas" -> it.done; else -> true } } else entries
     val title = when (section) {
         1 -> "Agenda"
         2 -> "Tarefas"
@@ -612,12 +618,17 @@ private fun EntrySectionScreen(
             item { LectioDivinaCard(context) }
             item { SectionHeading("Intenções de oração") }
             item {
-                Text(
-                    if (entries.isEmpty()) "Guarde aqui os nomes, necessidades e agradecimentos que deseja apresentar a Deus."
-                    else "${entries.size} intenção(ões) registrada(s). Reze por cada uma com perseverança.",
-                    color = Muted,
-                    fontSize = 12.sp
-                )
+                val activeCount = entries.count { !it.done }
+                val answeredCount = entries.count { it.done }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("$activeCount ativa(s) · $answeredCount atendida(s)", color = Muted, fontSize = 12.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("Todas", "Ativas", "Atendidas").forEach { filter ->
+                            FilterChip(selected = intentionFilter == filter, onClick = { intentionFilter = filter }, label = { Text(filter) })
+                        }
+                    }
+                    Text("Registre pedidos, agradecimentos e pessoas pelas quais deseja rezar. Quando uma intenção for atendida, marque-a para mantê-la no histórico.", color = Muted, fontSize = 12.sp)
+                }
             }
         }
         item {
@@ -633,7 +644,7 @@ private fun EntrySectionScreen(
                 })
             }
         }
-        if (entries.isEmpty()) {
+        if (visibleEntries.isEmpty()) {
             item {
                 EmptyState(
                     when (section) {
@@ -643,11 +654,11 @@ private fun EntrySectionScreen(
                         4 -> "Você ainda não cadastrou projetos"
                         else -> "Nenhuma intenção cadastrada"
                     },
-                    "Toque no botão acima para adicionar seu primeiro registro."
+                    if (section == 5 && entries.isNotEmpty()) "Não há intenções nesta categoria de visualização." else "Toque no botão acima para adicionar seu primeiro registro."
                 )
             }
         } else {
-            items(entries, key = { it.id }) { entry ->
+            items(visibleEntries, key = { it.id }) { entry ->
                 EntryCard(
                     entry = entry,
                     section = section,
@@ -678,7 +689,7 @@ private fun EntryCard(
             modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (section == 2 || section == 4) {
+            if (section == 2 || section == 4 || section == 5) {
                 Checkbox(
                     checked = entry.done,
                     onCheckedChange = { onChange(entry.copy(done = it)) }
@@ -716,6 +727,9 @@ private fun EntryCard(
                     if (entry.date.isNotBlank()) Text("Meta: ${entry.date}", color = Ink.copy(alpha = .62f), fontSize = 11.sp)
                 } else if (section == 4) {
                     Text(if (entry.done) "Concluído" else "Em andamento", color = Wine, fontSize = 12.sp)
+                } else if (section == 5) {
+                    Text(entry.category, color = Wine, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text(if (entry.done) "Intenção atendida · no histórico" else "Intenção ativa · em oração", color = Muted, fontSize = 11.sp)
                 }
                 if (entry.description.isNotBlank()) {
                     Text(entry.description, color = Ink.copy(alpha = .68f), fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
@@ -751,6 +765,7 @@ private fun EntryEditorDialog(
 ) {
     var title by remember(initial?.id) { mutableStateOf(initial?.title.orEmpty()) }
     var description by remember(initial?.id) { mutableStateOf(initial?.description.orEmpty()) }
+    var category by remember(initial?.id) { mutableStateOf(initial?.category ?: "Pessoal") }
     var date by remember(initial?.id) { mutableStateOf(initial?.date.orEmpty()) }
     var time by remember(initial?.id) { mutableStateOf(initial?.time.orEmpty()) }
     var totalPages by remember(initial?.id) { mutableStateOf(initial?.totalPages?.takeIf { it > 0 }?.toString().orEmpty()) }
@@ -841,6 +856,16 @@ private fun EntryEditorDialog(
                         Text("Informe o total de páginas para calcular seu progresso automaticamente.", color = Ink.copy(alpha = .65f), fontSize = 11.sp)
                     }
                 }
+                if (section == 5) {
+                    OutlinedTextField(
+                        value = category,
+                        onValueChange = { category = it },
+                        label = { Text("Categoria") },
+                        supportingText = { Text("Ex.: Família, Saúde, Igreja, Pessoal, Agradecimento") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
@@ -858,6 +883,7 @@ private fun EntryEditorDialog(
                             id = initial?.id ?: UUID.randomUUID().toString(),
                             title = title.trim(),
                             description = description.trim(),
+                            category = if (section == 5) category.trim().ifBlank { "Pessoal" } else initial?.category ?: "Pessoal",
                             date = date.trim(),
                             time = time.trim(),
                             done = initial?.done ?: false,
