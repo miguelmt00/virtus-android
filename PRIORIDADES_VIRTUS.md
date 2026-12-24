@@ -2,6 +2,8 @@
 
 ## Em andamento
 - [ ] Santo Terço completo: galeria dos 20 mistérios com arte sacra individual, meditações, referências bíblicas, seleção automática pelo dia da semana, seleção manual e integração à oração guiada.
+  - Testes unitários adicionados para conferir os quatro conjuntos, os 20 registros, os campos de meditação/referência e a distribuição semanal dos mistérios.
+  - Pipeline do GitHub agora executa `:app:testDebugUnitTest` antes de gerar o APK.
   - Catálogo dos 20 mistérios adicionado.
   - Tela de oração guiada integrada à seção Fé.
   - O guia utiliza o mesmo catálogo dos 20 mistérios, evitando listas duplicadas; meditação e referência bíblica acompanham cada etapa da dezena.
