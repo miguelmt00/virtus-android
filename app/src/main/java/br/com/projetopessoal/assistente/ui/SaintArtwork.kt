@@ -145,7 +145,7 @@ internal fun SaintArtwork(
 }
 
 private fun loadSaintArtwork(saintName: String): SaintArtwork? {
-    val encodedQuery = URLEncoder.encode("\"${saintName}\"", "UTF-8")
+    val encodedQuery = URLEncoder.encode(saintName, "UTF-8")
     val apiUrl = URL(
         "https://commons.wikimedia.org/w/api.php?action=query" +
             "&generator=search&gsrsearch=$encodedQuery&gsrnamespace=6&gsrlimit=8" +
