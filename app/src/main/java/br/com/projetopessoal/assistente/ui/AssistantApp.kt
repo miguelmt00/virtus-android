@@ -134,6 +134,7 @@ fun AssistantApp() {
     val context = LocalContext.current
     var selected by remember { mutableIntStateOf(0) }
     var showLiturgicalCalendar by remember { mutableStateOf(false) }
+    var showRosaryGuide by remember { mutableStateOf(false) }
     var returnSection by remember { mutableIntStateOf(0) }
 
     fun openLiturgicalCalendar() {
@@ -255,6 +256,10 @@ fun AssistantApp() {
         }
     ) { padding ->
         when {
+            showRosaryGuide -> RosaryGuideScreen(
+                modifier = Modifier.padding(padding),
+                onBack = { showRosaryGuide = false }
+            )
             showLiturgicalCalendar -> LiturgicalCalendarScreen(
                 modifier = Modifier.padding(padding),
                 onBack = {
@@ -280,7 +285,8 @@ fun AssistantApp() {
                 onEdit = { openEditor(it) },
                 onDelete = { deleteEntry(it) },
                 onChange = { changeEntry(it) },
-                onOpenCalendar = { openLiturgicalCalendar() }
+                onOpenCalendar = { openLiturgicalCalendar() },
+                onOpenRosary = { showRosaryGuide = true }
             )
         }
     }
@@ -424,7 +430,8 @@ private fun EntrySectionScreen(
     onEdit: (VirtusEntry) -> Unit,
     onDelete: (VirtusEntry) -> Unit,
     onChange: (VirtusEntry) -> Unit,
-    onOpenCalendar: () -> Unit
+    onOpenCalendar: () -> Unit,
+    onOpenRosary: () -> Unit
 ) {
     val title = when (section) {
         1 -> "Agenda"
@@ -469,6 +476,7 @@ private fun EntrySectionScreen(
                     }
                 }
             }
+            item { RosaryFeatureCard(onClick = onOpenRosary) }
             item { LectioDivinaCard(context) }
             item { SectionHeading("Intenções de oração") }
         }
