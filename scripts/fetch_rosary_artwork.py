@@ -35,7 +35,7 @@ ARTWORK = {
         "url": "https://images.metmuseum.org/CRDImages/ep/original/DT10696.jpg",
     },
     "mystery_luminous_5.jpg": {
-        "title": "The Last Supper — Netherlandish painter, Antwerp Mannerism",
+        "title": "The Last Supper — Sebastiano Ricci",
         "url": "https://api.nga.gov/iiif/0db8b561-cb20-4940-bc13-3cf247f9c078/full/full/0/default.jpg?attachment_filename=the_last_supper_1943.4.32.jpg",
     },
     "mystery_glorious_1.jpg": {
