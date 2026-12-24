@@ -26,14 +26,14 @@ Não selecionar automaticamente arquivos sob CC BY, BY-SA ou outras licenças qu
 
 | Mistério / cena | Obra e acervo | Direitos e adequação | Estado |
 |---|---|---|---|
-| Gozosos 1 — Anunciação | Philippe de Champaigne, *The Annunciation*, The Met, 2004.31. Pintura, 3.741 × 3.658 px. | CC0 identificado na página individual do arquivo. Pintura barroca do século XVII; candidata forte para o padrão visual. | Candidata |
+| Gozosos 1 — Anunciação | Philippe de Champaigne, *The Annunciation*, The Met, 2004.31. Pintura, 3.741 × 3.658 px. | CC0 identificado na página individual do arquivo. Pintura barroca do século XVII; candidata forte para o padrão visual. | Primeira remessa — recurso local |
 | Gozosos 2 — Visitação | Domingos António de Sequeira, *Visitation*, The Met, 80.3.514. Desenho, 2.387 × 3.916 px. | CC0 identificado na página individual. A cena corresponde, mas é desenho, não pintura a óleo; usar apenas se a curadoria aceitar variedade de técnica. | Reserva |
-| Gozosos 3 — Nascimento de Jesus | Juan Bautista Maíno, *Adoration of the Shepherds*, 1615–1620, Meadows Museum. Óleo sobre tela, 3.421 × 4.416 px. | CC0 1.0 e Public Domain Mark indicados na página individual. Correspondência forte com a Natividade. | Candidata forte |
-| Luminosos 1 — Batismo no Jordão | Sébastien Bourdon, *The Baptism of Christ*, The Met, 1974.2. Pintura, 2.880 × 3.722 px. | CC0 e Public Domain Mark indicados na página individual. Pintura do século XVII e enquadramento vertical; candidata forte. | Candidata forte |
-| Luminosos 5 — Instituição da Eucaristia | *The Last Supper*, pintor neerlandês anônimo (maneirismo de Antuérpia), The Met, 17.190.18a–c, 1515–1520. 3.811 × 2.623 px. | CC0 indicado na página individual. É um tríptico; precisa de inspeção do enquadramento para garantir que a cena inteira fique compreensível. | Candidata |
-| Gloriosos 1 — Ressurreição | Johann König, *The Resurrection of Christ*, 1622, Cleveland Museum of Art, 2017.192. Óleo sobre cobre. | A página oficial do museu permite copiar, modificar e distribuir a obra sem pedir autorização (Open Access). Pintura barroca com cena claramente identificável. | Candidata forte |
+| Gozosos 3 — Nascimento de Jesus | Juan Bautista Maíno, *Adoration of the Shepherds*, 1615–1620, Meadows Museum. Óleo sobre tela, 3.421 × 4.416 px. | CC0 1.0 identificado na página individual. Correspondência forte com a Natividade. | Primeira remessa — recurso local |
+| Luminosos 1 — Batismo no Jordão | Sébastien Bourdon, *The Baptism of Christ*, The Met, 1974.2. Pintura, 2.880 × 3.722 px. | CC0 identificado na página individual. Pintura do século XVII e enquadramento vertical; correspondência exata. | Primeira remessa — recurso local |
+| Luminosos 5 — Instituição da Eucaristia | *The Last Supper*, pintor neerlandês anônimo (maneirismo de Antuérpia), The Met, 17.190.18a–c, 1515–1520. 3.811 × 2.623 px. | CC0 identificado na página individual. A composição original do tríptico é preservada com enquadramento Fit, sem corte. | Primeira remessa — recurso local |
+| Gloriosos 1 — Ressurreição | Johann König, *The Resurrection of Christ*, 1622, Cleveland Museum of Art, 2017.192. Óleo sobre cobre. | API oficial confirma share_license_status CC0 e disponibiliza versão print de 2.561 × 3.400 px. | Primeira remessa — recurso local |
 | Gloriosos 4 — Assunção | Noël Coypel, *The Assumption of the Virgin*, The Met, 1981.15.3. Desenho, 2.987 × 3.761 px. | CC0 identificado na página individual. Representa o episódio, mas é desenho; manter como reserva até encontrar uma pintura com correspondência estética melhor. | Reserva |
-| Gloriosos 5 — Coroação de Maria | Annibale Carracci, *The Coronation of the Virgin*, The Met, 1971.155. Óleo sobre tela, 3.803 × 3.153 px. | CC0 identificado na página individual. Composição clássica, luminosa e muito próxima da estética aprovada. | Candidata forte |
+| Gloriosos 5 — Coroação de Maria | Annibale Carracci, *The Coronation of the Virgin*, The Met, 1971.155. Óleo sobre tela, 3.803 × 3.153 px. | CC0 identificado na página individual. Composição clássica, luminosa e muito próxima da estética aprovada. | Primeira remessa — recurso local |
 
 ### Fontes dos candidatos
 
@@ -45,6 +45,21 @@ Não selecionar automaticamente arquivos sob CC BY, BY-SA ou outras licenças qu
 - König — Ressurreição (Cleveland Museum of Art / Open Access): https://www.clevelandart.org/art/2017.192
 - Coypel — Assunção (The Met / CC0): https://commons.wikimedia.org/wiki/File:The_Assumption_of_the_Virgin_MET_DP200980.jpg
 - Carracci — Coroação da Virgem (The Met / CC0): https://commons.wikimedia.org/wiki/File:The_Coronation_of_the_Virgin_MET_DT11343.jpg
+
+## Primeira remessa — arquivos Android
+
+O script `scripts/fetch_rosary_artwork.py` baixa e otimiza as obras aprovadas para `app/src/main/res/drawable-nodpi/`, mantendo a composição integral (sem recortes) e limitando a maior dimensão a 1.600 px.
+
+| Recurso Android | Mistério | Obra | Origem | Direitos |
+|---|---|---|---|---|
+| `mystery_joyful_1.jpg` | Gozosos 1 | Anunciação — Philippe de Champaigne | The Met / Wikimedia Commons | CC0 1.0 |
+| `mystery_joyful_3.jpg` | Gozosos 3 | Adoração dos Pastores — Juan Bautista Maíno | Meadows Museum / Wikimedia Commons | CC0 |
+| `mystery_luminous_1.jpg` | Luminosos 1 | Batismo de Cristo — Sébastien Bourdon | The Met / Wikimedia Commons | CC0 1.0 |
+| `mystery_luminous_5.jpg` | Luminosos 5 | Última Ceia — autor neerlandês anônimo | The Met / Wikimedia Commons | CC0 1.0 |
+| `mystery_glorious_1.jpg` | Gloriosos 1 | Ressurreição — Johann König | Cleveland Museum of Art | share_license_status: CC0 |
+| `mystery_glorious_5.jpg` | Gloriosos 5 | Coroação da Virgem — Annibale Carracci | The Met / Wikimedia Commons | CC0 1.0 |
+
+O workflow `.github/workflows/build-apk.yml` executa o script em uma branch de desenvolvimento, persiste os JPEGs baixados no GitHub e verifica a presença de cada arquivo antes dos testes e da compilação. Para a obra do Cleveland Museum, a origem escolhida é a URL `2017.192_print.jpg`; não usar o TIFF integral de aproximadamente 500 MB.
 
 ## Fontes prioritárias para continuar a busca
 
@@ -64,6 +79,8 @@ Não selecionar automaticamente arquivos sob CC BY, BY-SA ou outras licenças qu
 - Conferir visualmente cada arquivo em tela de celular antes de incorporá-lo.
 - Preferir um conjunto que mantenha unidade estética, mas sem distorcer o episódio bíblico apenas para forçar uniformidade.
 - Registrar licença e proveniência dos 20 arquivos neste documento.
-- Só depois incorporar os arquivos em recursos locais, remover a busca automática do fluxo de oração e validar que todos carregam offline.
+- Confirmar que a primeira execução do workflow conseguiu baixar, otimizar e persistir os seis JPEGs no GitHub.
+- Encontrar e verificar candidatas para os 14 mistérios restantes, sem preencher lacunas com imagens genéricas.
+- Testar o comportamento offline no aparelho após a incorporação da primeira remessa.
 
-**Status:** pesquisa inicial e shortlist; nenhuma das imagens candidatas está ainda incorporada como recurso local do APK.
+**Status:** seis obras selecionadas e mapeadas para recursos Android locais; a primeira execução de incorporação automática pelo GitHub Actions ainda precisa ser confirmada. As outras 14 imagens seguem em curadoria.
