@@ -144,18 +144,26 @@ internal fun SaintArtwork(
     }
 }
 
-private fun loadSaintArtwork(saintName: String): SaintArtwork? {
-    val encodedQuery = URLEncoder.encode(saintName, "UTF-8")
+private data class CommonsArtworkCandidate(
+    val thumbnail: String,
+    val filePage: String,
+    val author: String,
+    val license: String,
+    val relevance: Int
+)
+
+private fun loadSaintArtwork(searchTerm: String): SaintArtwork? {
+    val encodedQuery = URLEncoder.encode(searchTerm, "UTF-8")
     val apiUrl = URL(
         "https://commons.wikimedia.org/w/api.php?action=query" +
-            "&generator=search&gsrsearch=$encodedQuery&gsrnamespace=6&gsrlimit=8" +
+            "&generator=search&gsrsearch=$encodedQuery&gsrnamespace=6&gsrlimit=15" +
             "&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1000&format=json"
     )
     val connection = (apiUrl.openConnection() as HttpURLConnection).apply {
         requestMethod = "GET"
-        connectTimeout = 8_000
-        readTimeout = 10_000
-        setRequestProperty("User-Agent", "VIRTUS-Android/0.4.3 (Catholic devotional calendar)")
+        connectTimeout = 10_000
+        readTimeout = 12_000
+        setRequestProperty("User-Agent", "VIRTUS-Android/0.4.4 (Catholic devotional app)")
     }
 
     return try {
@@ -164,6 +172,13 @@ private fun loadSaintArtwork(saintName: String): SaintArtwork? {
             .optJSONObject("query")
             ?.optJSONObject("pages")
             ?: return null
+
+        val queryWords = searchTerm.lowercase()
+            .replace(Regex("[^\\\\p{L}\\\\p{N} ]"), " ")
+            .split(Regex("\\\\s+"))
+            .filter { it.length >= 4 && it !in setOf("with", "from", "into", "that", "this", "jesus", "mary") }
+            .toSet()
+        if (queryWords.isEmpty()) return null
 
         val candidates = pages.keys().asSequence().mapNotNull { key ->
             val page = pages.optJSONObject(key) ?: return@mapNotNull null
@@ -179,31 +194,48 @@ private fun loadSaintArtwork(saintName: String): SaintArtwork? {
             val thumbnail = imageInfo.optString("thumburl").takeIf { it.isNotBlank() }
                 ?: imageInfo.optString("url").takeIf { it.isNotBlank() }
                 ?: return@mapNotNull null
+            val title = page.optString("title")
+            val normalizedTitle = title.lowercase()
+                .replace(Regex("[^\\\\p{L}\\\\p{N} ]"), " ")
+            val titleWords = normalizedTitle.split(Regex("\\\\s+")).toSet()
+            val relevance = queryWords.count { word ->
+                word in titleWords || titleWords.any { titleWord ->
+                    titleWord.length >= 5 && (titleWord.startsWith(word) || word.startsWith(titleWord))
+                }
+            }
+            if (relevance == 0) return@mapNotNull null
+
             val artistHtml = metadata.optJSONObject("Artist")?.optString("value").orEmpty()
             val artist = Html.fromHtml(artistHtml, Html.FROM_HTML_MODE_LEGACY)
-                .toString().replace(Regex("\\s+"), " ").trim()
+                .toString().replace(Regex("\\\\s+"), " ").trim()
                 .ifBlank { "Autor não identificado" }
-            val title = page.optString("title")
             val filePage = "https://commons.wikimedia.org/wiki/" +
                 URLEncoder.encode(title.replace(' ', '_'), "UTF-8")
-            Triple(thumbnail, filePage, "$artist · $license")
-        }
+            CommonsArtworkCandidate(thumbnail, filePage, artist, license, relevance)
+        }.sortedByDescending { it.relevance }.toList()
 
-        val match = candidates.firstOrNull() ?: return null
-        val imageConnection = (URL(match.first).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 8_000
-            readTimeout = 12_000
-            setRequestProperty("User-Agent", "VIRTUS-Android/0.4.3")
+        for (candidate in candidates.take(5)) {
+            val imageConnection = (URL(candidate.thumbnail).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 8_000
+                readTimeout = 12_000
+                setRequestProperty("User-Agent", "VIRTUS-Android/0.4.4")
+            }
+            try {
+                val bitmap = imageConnection.inputStream.use { BitmapFactory.decodeStream(it) }
+                    ?: continue
+                return SaintArtwork(
+                    bitmap = bitmap,
+                    filePage = candidate.filePage,
+                    author = candidate.author,
+                    license = candidate.license
+                )
+            } catch (_: Exception) {
+                // Try the next relevant, freely licensed result.
+            } finally {
+                imageConnection.disconnect()
+            }
         }
-        val bitmap = imageConnection.inputStream.use { BitmapFactory.decodeStream(it) }
-            ?: return null
-        val attribution = match.third.split(" · ")
-        SaintArtwork(
-            bitmap = bitmap,
-            filePage = match.second,
-            author = attribution.dropLast(1).joinToString(" · ").ifBlank { "Autor não identificado" },
-            license = attribution.lastOrNull().orEmpty()
-        ).also { imageConnection.disconnect() }
+        null
     } catch (_: Exception) {
         null
     } finally {
