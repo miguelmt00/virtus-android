@@ -57,18 +57,20 @@ private val saintArtworkCache = ConcurrentHashMap<String, SaintArtwork>()
 @Composable
 internal fun SaintArtwork(
     saintName: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    searchTerm: String = saintName,
+    artworkDescription: String = "Imagem de $saintName"
 ) {
     val context = LocalContext.current
     val state = produceState(
         initialValue = SaintArtworkState(finished = false),
-        key1 = saintName
+        key1 = searchTerm
     ) {
         value = SaintArtworkState(
             finished = true,
             artwork = withContext(Dispatchers.IO) {
-                saintArtworkCache[saintName] ?: loadSaintArtwork(saintName)?.also {
-                    saintArtworkCache[saintName] = it
+                saintArtworkCache[searchTerm] ?: loadSaintArtwork(searchTerm)?.also {
+                    saintArtworkCache[searchTerm] = it
                 }
             }
         )
@@ -86,7 +88,7 @@ internal fun SaintArtwork(
             if (artwork != null) {
                 Image(
                     bitmap = artwork.bitmap.asImageBitmap(),
-                    contentDescription = "Imagem de ${saintName}",
+                    contentDescription = artworkDescription,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
