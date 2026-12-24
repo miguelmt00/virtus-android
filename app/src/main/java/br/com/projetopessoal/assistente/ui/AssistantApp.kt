@@ -229,7 +229,7 @@ fun AssistantApp() {
     Scaffold(
         containerColor = Ivory,
         bottomBar = {
-            NavigationBar(containerColor = Paper) {
+            if (!showRosaryGuide && !showLiturgicalCalendar) NavigationBar(containerColor = Paper) {
                 sections.forEachIndexed { index, label ->
                     NavigationBarItem(
                         selected = selected == index,
@@ -244,7 +244,7 @@ fun AssistantApp() {
             }
         },
         floatingActionButton = {
-            if (selected != 0 && !showLiturgicalCalendar) {
+            if (selected != 0 && !showLiturgicalCalendar && !showRosaryGuide) {
                 FloatingActionButton(
                     onClick = { openEditor() },
                     containerColor = Wine,
