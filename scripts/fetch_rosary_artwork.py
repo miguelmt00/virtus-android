@@ -24,7 +24,7 @@ USER_AGENT = "VIRTUS-Android/0.4.4 (open-access sacred artwork packaging)"
 ARTWORK = {
     "mystery_joyful_1.jpg": {
         "title": "The Annunciation — Philippe de Champaigne",
-        "url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/The_Annunciation_MET_DT5656.jpg",
+        "url": "https://images.metmuseum.org/CRDImages/ep/original/DT5656.jpg",
     },
     "mystery_joyful_3.jpg": {
         "title": "Adoration of the Shepherds — Juan Bautista Maíno",
@@ -32,7 +32,7 @@ ARTWORK = {
     },
     "mystery_luminous_1.jpg": {
         "title": "The Baptism of Christ — Sébastien Bourdon",
-        "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/The_Baptism_of_Christ_MET_DT10696.jpg",
+        "url": "https://images.metmuseum.org/CRDImages/ep/original/DT10696.jpg",
     },
     "mystery_luminous_5.jpg": {
         "title": "The Last Supper — Netherlandish painter, Antwerp Mannerism",
@@ -44,7 +44,7 @@ ARTWORK = {
     },
     "mystery_glorious_5.jpg": {
         "title": "The Coronation of the Virgin — Annibale Carracci",
-        "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/The_Coronation_of_the_Virgin_MET_DT11343.jpg",
+        "url": "https://images.metmuseum.org/CRDImages/ep/original/DP-27033-001.jpg",
     },
 }
 
