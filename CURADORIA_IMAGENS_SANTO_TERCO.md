@@ -52,15 +52,24 @@ O script `scripts/fetch_rosary_artwork.py` baixa e otimiza as obras aprovadas pa
 
 | Recurso Android | Mistério | Obra | Origem | Direitos |
 |---|---|---|---|---|
-| `mystery_joyful_1.jpg` | Gozosos 1 | Anunciação — Philippe de Champaigne | The Met / Wikimedia Commons | CC0 1.0 |
+| `mystery_joyful_1.jpg` | Gozosos 1 | Anunciação — Philippe de Champaigne | The Met Open Access API | Domínio público / CC0 |
 | `mystery_joyful_3.jpg` | Gozosos 3 | Adoração dos Pastores — Juan Bautista Maíno | Meadows Museum / Wikimedia Commons | CC0 |
-| `mystery_luminous_1.jpg` | Luminosos 1 | Batismo de Cristo — Sébastien Bourdon | The Met / Wikimedia Commons | CC0 1.0 |
+| `mystery_luminous_1.jpg` | Luminosos 1 | Batismo de Cristo — Sébastien Bourdon | The Met Open Access API | Domínio público / CC0 |
 | `mystery_luminous_5.jpg` | Luminosos 5 | Última Ceia — Sebastiano Ricci | National Gallery of Art | Domínio público |
 
 | `mystery_glorious_1.jpg` | Gloriosos 1 | Ressurreição — Johann König | Cleveland Museum of Art | share_license_status: CC0 |
-| `mystery_glorious_5.jpg` | Gloriosos 5 | Coroação da Virgem — Annibale Carracci | The Met / Wikimedia Commons | CC0 1.0 |
+| `mystery_glorious_5.jpg` | Gloriosos 5 | Coroação da Virgem — Annibale Carracci | The Met Open Access API | Domínio público / CC0 |
 
 O workflow `.github/workflows/build-apk.yml` executa o script em uma branch de desenvolvimento, persiste os JPEGs baixados no GitHub e verifica a presença de cada arquivo antes dos testes e da compilação. Para a obra do Cleveland Museum, a origem escolhida é a URL `2017.192_print.jpg`; não usar o TIFF integral de aproximadamente 500 MB. A Última Ceia usa o arquivo IIIF original da National Gallery of Art (obra 1943.4.32), indicada pelo museu como domínio público.
+
+### URLs dos arquivos locais
+
+- Anunciação — API do Met, objeto 438724, `isPublicDomain=true`: https://collectionapi.metmuseum.org/public/collection/v1/objects/438724. Imagem original: https://images.metmuseum.org/CRDImages/ep/original/DT5656.jpg
+- Batismo — API do Met, objeto 435755, `isPublicDomain=true`: https://collectionapi.metmuseum.org/public/collection/v1/objects/435755. Imagem original: https://images.metmuseum.org/CRDImages/ep/original/DT10696.jpg
+- Coroação — API do Met, objeto 435853, `isPublicDomain=true`: https://collectionapi.metmuseum.org/public/collection/v1/objects/435853. Imagem original: https://images.metmuseum.org/CRDImages/ep/original/DP-27033-001.jpg
+- Natividade — arquivo individual CC0: https://commons.wikimedia.org/wiki/File:Adoration_of_the_Shepherds,_by_Juan_Bautista_Maino,_Spanish,_1615-1620,_oil_on_canvas_-_Meadows_Museum_-_Southern_Methodist_University_-_DSC05409.jpg
+- Última Ceia — National Gallery of Art, obra 1943.4.32, imagem de domínio público: https://www.nga.gov/artworks/12130-last-supper. Arquivo IIIF: https://api.nga.gov/iiif/0db8b561-cb20-4940-bc13-3cf247f9c078/full/full/0/default.jpg?attachment_filename=the_last_supper_1943.4.32.jpg
+- Ressurreição — Cleveland Museum of Art, obra 2017.192, API confirma `share_license_status=CC0`: https://openaccess-api.clevelandart.org/api/artworks/2017.192. Arquivo print: https://openaccess-cdn.clevelandart.org/2017.192/2017.192_print.jpg
 
 ## Fontes prioritárias para continuar a busca
 
