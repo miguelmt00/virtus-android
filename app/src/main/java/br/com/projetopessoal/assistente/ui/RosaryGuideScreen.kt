@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -91,6 +93,8 @@ internal fun RosaryGuideScreen(
     var currentDateTime by remember { mutableStateOf(LocalDateTime.now()) }
     var manuallySelected by remember { mutableStateOf(false) }
     val suggested = suggestedMysteries(currentDateTime.dayOfWeek)
+    val selectedSet = RosarySet.values().first { it.displayName == mysterySet }
+    val selectedMysteries = rosaryMysteries[selectedSet].orEmpty()
     var mysterySet by remember { mutableStateOf(suggestedMysteries(LocalDateTime.now().dayOfWeek)) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -112,7 +116,7 @@ internal fun RosaryGuideScreen(
     val progress = (stepIndex + 1).toFloat() / steps.size.toFloat()
 
     Column(
-        modifier = modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 18.dp),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -140,6 +144,18 @@ internal fun RosaryGuideScreen(
                 }
             }
         }
+        Text("Contemple os cinco mistérios", color = RosaryInk, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        selectedMysteries.forEach { mystery ->
+            Card(colors = CardDefaults.cardColors(containerColor = RosaryPaper), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("MISTÉRIO ${mystery.number}", color = RosaryGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
+                    Text(mystery.title, color = RosaryWine, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                    Text(mystery.meditation, color = RosaryInk.copy(alpha = .78f), fontSize = 13.sp)
+                    Text("Sagrada Escritura · ${mystery.scripture}", color = RosaryWine, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                    Text("Cena a ilustrar: ${mystery.imageDescription}", color = RosaryInk.copy(alpha = .58f), fontSize = 11.sp)
+                }
+            }
+        }
         Card(colors = CardDefaults.cardColors(containerColor = RosaryWine), shape = RoundedCornerShape(22.dp)) {
             Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(current.section.uppercase(), color = RosaryGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
@@ -159,7 +175,6 @@ internal fun RosaryGuideScreen(
                 )
             }
         }
-        Spacer(Modifier.weight(1f))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = { if (stepIndex > 0) stepIndex-- }, enabled = stepIndex > 0) {
                 Icon(Icons.Default.ChevronLeft, contentDescription = null)
