@@ -1,5 +1,7 @@
 package br.com.projetopessoal.assistente.ui
 
+import br.com.projetopessoal.assistente.ui.theme.VirtusPalette
+
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -77,12 +79,12 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
 
-private val Wine = Color(0xFF511F31)
-private val Gold = Color(0xFFC2A074)
-private val Ivory = Color(0xFFF4EBDC)
-private val Ink = Color(0xFF30251F)
-private val Paper = Color(0xFFFFFCF5)
-private val Muted = Color(0xFF7B6B6B)
+private val Wine = VirtusPalette.Wine
+private val Gold = VirtusPalette.Gold
+private val Ivory = VirtusPalette.Ivory
+private val Ink = VirtusPalette.Ink
+private val Paper = VirtusPalette.Paper
+private val Muted = VirtusPalette.Muted
 private const val PREFS_NAME = "virtus_local_data"
 
 private fun parseEntryDate(value: String): LocalDate? =
