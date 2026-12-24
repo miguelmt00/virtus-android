@@ -1,15 +1,16 @@
 # VIRTUS — Lista de prioridades
 
 ## Em andamento
-- [ ] Santo Terço completo: galeria dos 20 mistérios com arte sacra individual, meditações, referências bíblicas, seleção automática pelo dia da semana, seleção manual e integração à oração guiada.
-  - Testes unitários adicionados para conferir os quatro conjuntos, os 20 registros, os campos de meditação/referência e a distribuição semanal dos mistérios.
-  - Pipeline do GitHub agora executa `:app:testDebugUnitTest` antes de gerar o APK.
-  - Catálogo dos 20 mistérios adicionado.
-  - Tela de oração guiada integrada à seção Fé.
-  - O guia utiliza o mesmo catálogo dos 20 mistérios, evitando listas duplicadas; meditação e referência bíblica acompanham cada etapa da dezena.
-  - Nova integração: cada mistério solicita uma imagem ao Wikimedia Commons usando a descrição específica da cena; a imagem aparece na galeria e também durante a etapa correspondente da oração guiada.
-  - A interface mantém autoria, licença e acesso à página de origem; resultados ausentes usam fallback neutro.
-  - Pendente: revisão iconográfica individual dos 20 resultados, seleção curada de obras adequadas, empacotamento de imagens estáveis no app e validação visual em aparelho. A busca online não é considerada substituta da galeria definitiva offline.
+- [ ] Santo Terço completo: experiência única de oração guiada com os 20 mistérios, imagens sacras, meditações, referências bíblicas, sugestão automática pelo dia da semana e seleção manual.
+  - Catálogo dos 20 mistérios implementado e compartilhado entre a seleção e a oração guiada.
+  - Entrada direta intitulada "Santo Terço", sem convite redundante; mostra o conjunto sugerido para o dia e permite seleção manual.
+  - Tela de oração reorganizada em um fluxo único: oração atual no topo, imagem do mistério em destaque, meditação e referência bíblica, progresso e controles de etapa.
+  - Sequência completa incluída: Sinal da Cruz, Credo, Pai-Nosso, três Ave-Marias iniciais (fé, esperança e caridade), Glória, cinco mistérios, Pai-Nosso e dez Ave-Marias individuais em cada dezena, Glória, oração de Fátima opcional e encerramento com Salve-Rainha e Sinal da Cruz.
+  - Cada Ave-Maria das dezenas é uma etapa própria; as dez contas permanecem visíveis no indicador de progresso e a imagem do mistério continua durante a dezena.
+  - No Santo Terço, a imagem aparece limpa, sem faixa de autoria/licença ou chamada para abrir o Wikimedia. Os metadados de origem continuam disponíveis no componente reutilizado pelo Calendário Litúrgico.
+  - Testes adicionados para conferir as 79 etapas, as 50 Ave-Marias individuais das dezenas, as três Ave-Marias iniciais, o vínculo da imagem/meditação/referência ao mistério e a oração opcional.
+  - Build versionada para VIRTUS 0.4.4 (versionCode 8).
+  - Pendente: validar visualmente em aparelho; revisar individualmente a adequação iconográfica das 20 imagens; substituir a busca online por coleção local curada e estável para funcionamento offline.
 
 ## Em andamento — Calendário Litúrgico
 - [ ] Aprimorar o calendário brasileiro existente, sem criar módulo duplicado.
