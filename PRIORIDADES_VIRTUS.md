@@ -15,7 +15,16 @@
   - Nas orações iniciais, a imagem e a meditação do primeiro mistério acompanham a pessoa; nas dezenas, a oração vem primeiro e a imagem, a identificação, a referência bíblica e as contas ficam logo abaixo.
   - Testes adicionados para conferir as 79 etapas, as 50 Ave-Marias individuais das dezenas, as três Ave-Marias iniciais, o vínculo da imagem/meditação/referência ao mistério e a oração opcional.
   - Build versionada para VIRTUS 0.4.4 (versionCode 8).
-  - Pendente: confirmar a primeira execução do workflow que incorpora os seis arquivos, validar visualmente em aparelho e concluir a curadoria/empacotamento das outras 14 imagens.
+  - Seis arquivos locais já confirmados na branch de desenvolvimento: Anunciação, Natividade, Batismo, Última Ceia, Ressurreição e Coroação de Maria. Não dependem de busca online durante a oração.
+  - Build VIRTUS 0.4.4 aprovada no commit 60e63e592915d34567800f77afcae5a19a02e8d3: testes unitários, assembleDebug, verificação e upload do APK concluídos na execução GitHub Actions #240.
+  - Pendente: concluir a curadoria e o empacotamento das outras 14 imagens; validar visualmente a experiência e a sequência completa em aparelho Android físico.
+
+## Qualidade técnica e estabilidade
+- [x] Estabilizar GitHub Actions: versões de Actions compatíveis com Node 24 e concorrência configurada para não cancelar builds em andamento.
+- [x] Tornar a recuperação das seis imagens idempotente: validar e reutilizar arquivos locais, baixando somente os ausentes ou corrompidos.
+- [x] Atualizar ícones direcionais e indicadores de progresso Compose que usavam APIs obsoletas.
+- [ ] Substituir o comando `sdkmanager` legado pela interface Android CLI recomendada, removendo o aviso de descontinuação do workflow.
+- [ ] Continuar acompanhando os avisos do Gradle e das bibliotecas nativas; não tratar avisos informativos como falhas de compilação.
 
 ## Em andamento — Calendário Litúrgico
 - [ ] Aprimorar o calendário brasileiro existente, sem criar módulo duplicado.
