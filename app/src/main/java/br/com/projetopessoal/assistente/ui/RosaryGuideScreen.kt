@@ -57,8 +57,10 @@ internal fun RosaryGuideScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit
 ) {
-    val suggestedSet = remember { suggestedRosarySet(LocalDate.now().dayOfWeek) }
+    val today = LocalDate.now()
+    val suggestedSet = remember(today) { suggestedRosarySet(today.dayOfWeek) }
     var selectedSet by remember { mutableStateOf(suggestedSet) }
+    val previewMystery = remember(selectedSet) { rosaryMysteries[selectedSet]?.firstOrNull() }
     var hasStarted by remember { mutableStateOf(false) }
     var hasCompleted by remember { mutableStateOf(false) }
     var stepIndex by remember { mutableStateOf(0) }
@@ -160,6 +162,42 @@ internal fun RosaryGuideScreen(
                 }
             }
 
+            previewMystery?.let { mystery ->
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = RosaryPaper),
+                    shape = RoundedCornerShape(20.dp)
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(15.dp),
+                        verticalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        Text(
+                            "PRIMEIRO MISTÉRIO",
+                            color = RosaryGold,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.2.sp
+                        )
+                        Text(
+                            mystery.title,
+                            color = RosaryWine,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        RosaryMysteryArtwork(
+                            mystery = mystery,
+                            imageHeight = 188.dp
+                        )
+                        Text(
+                            mystery.meditation,
+                            color = RosaryInk.copy(alpha = .78f),
+                            fontSize = 12.sp,
+                            lineHeight = 18.sp
+                        )
+                    }
+                }
+            }
+
             if (hasCompleted) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = RosarySoftGold),
@@ -232,89 +270,125 @@ internal fun RosaryGuideScreen(
                 trackColor = RosarySoftGold
             )
 
-            Card(
-                colors = CardDefaults.cardColors(containerColor = RosaryPaper),
-                shape = RoundedCornerShape(20.dp)
-            ) {
-                Column(
-                    Modifier.fillMaxWidth().padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        current.section.uppercase(),
-                        color = RosaryGold,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.2.sp
-                    )
-                    Text(
-                        current.title,
-                        color = RosaryWine,
-                        fontSize = if (current.isContemplation) 21.sp else 24.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    if (current.subtitle.isNotBlank()) {
-                        Text(
-                            current.subtitle,
-                            color = RosaryMuted,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium
+            if (current.isContemplation) {
+                current.mystery?.let { mystery ->
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        RosaryMysteryArtwork(
+                            mystery = mystery,
+                            imageHeight = 264.dp
                         )
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = RosaryPaper),
+                            shape = RoundedCornerShape(20.dp)
+                        ) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(9.dp)
+                            ) {
+                                Text(
+                                    "CONTEMPLAÇÃO · MISTÉRIO ${mystery.number} DE 5",
+                                    color = RosaryGold,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 1.2.sp
+                                )
+                                Text(
+                                    current.title,
+                                    color = RosaryWine,
+                                    fontSize = 21.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    current.text,
+                                    color = RosaryInk,
+                                    fontSize = 15.sp,
+                                    lineHeight = 23.sp
+                                )
+                                Text(
+                                    "Sagrada Escritura · ${mystery.scripture}",
+                                    color = RosaryWine,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                        }
                     }
-                    Text(
-                        current.text,
-                        color = RosaryInk,
-                        fontSize = 16.sp,
-                        lineHeight = 25.sp
-                    )
                 }
-            }
-
-            current.mystery?.let { mystery ->
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    RosaryMysteryArtwork(
-                        mystery = mystery,
-                        imageHeight = 224.dp
-                    )
-                    if (!current.isContemplation) {
+            } else {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = RosaryPaper),
+                    shape = RoundedCornerShape(20.dp)
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         Text(
-                            mystery.title,
+                            current.mystery?.let { "MISTÉRIO ${it.number} DE 5" }
+                                ?: current.section.uppercase(),
+                            color = RosaryGold,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.2.sp
+                        )
+                        Text(
+                            current.title,
                             color = RosaryWine,
-                            fontSize = 15.sp,
+                            fontSize = 24.sp,
                             fontWeight = FontWeight.SemiBold
                         )
-                    }
-                    if (!current.isContemplation) {
+                        if (current.subtitle.isNotBlank()) {
+                            Text(
+                                current.subtitle,
+                                color = RosaryMuted,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
                         Text(
-                            mystery.meditation,
-                            color = RosaryInk.copy(alpha = .78f),
-                            fontSize = 13.sp,
-                            lineHeight = 19.sp
+                            current.text,
+                            color = RosaryInk,
+                            fontSize = 16.sp,
+                            lineHeight = 25.sp
                         )
                     }
-                    Text(
-                        "Sagrada Escritura · ${mystery.scripture}",
-                        color = RosaryWine,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium
-                    )
                 }
 
-                if (!current.isContemplation) {
-                    DecadeProgress(
-                        mysteryNumber = mystery.number,
-                        beadNumber = when {
-                            current.title == "Ave-Maria" -> current.beadNumber ?: 0
-                            current.title == "Glória ao Pai" || current.title == "Ó meu Jesus" -> 10
-                            else -> 0
-                        },
-                        detailLabel = when (current.title) {
-                            "Ave-Maria" -> "${current.beadNumber ?: 0} de 10 Ave-Marias"
-                            "Pai-Nosso" -> "Pai-Nosso da dezena"
-                            "Glória ao Pai" -> "Dezena concluída"
-                            else -> "Oração de Fátima"
+                current.mystery?.let { mystery ->
+                    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        RosaryMysteryArtwork(
+                            mystery = mystery,
+                            imageHeight = 252.dp
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                mystery.title,
+                                color = RosaryWine,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                "Sagrada Escritura · ${mystery.scripture}",
+                                color = RosaryWine,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium
+                            )
                         }
-                    )
+                        DecadeProgress(
+                            mysteryNumber = mystery.number,
+                            beadNumber = when {
+                                current.title == "Ave-Maria" -> current.beadNumber ?: 0
+                                current.title == "Glória ao Pai" || current.title == "Ó meu Jesus" -> 10
+                                else -> 0
+                            },
+                            detailLabel = when (current.title) {
+                                "Ave-Maria" -> "${current.beadNumber ?: 0} de 10 Ave-Marias"
+                                "Pai-Nosso" -> "Pai-Nosso da dezena"
+                                "Glória ao Pai" -> "Dezena concluída"
+                                else -> "Oração de Fátima"
+                            }
+                        )
+                    }
                 }
             }
 
