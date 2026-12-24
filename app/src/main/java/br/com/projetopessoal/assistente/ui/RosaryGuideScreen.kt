@@ -50,7 +50,8 @@ private val RosaryPaper = Color(0xFFFFFCF6)
 private data class RosaryStep(
     val title: String,
     val subtitle: String,
-    val section: String
+    val section: String,
+    val mystery: RosaryMystery? = null
 )
 
 private fun suggestedMysteries(day: DayOfWeek): String = when (day) {
@@ -60,26 +61,19 @@ private fun suggestedMysteries(day: DayOfWeek): String = when (day) {
     DayOfWeek.THURSDAY -> "Luminosos"
 }
 
-private fun mysteryMeditations(set: String): List<String> = when (set) {
-    "Gozosos" -> listOf("A Anunciação do Anjo a Maria", "A Visitação de Maria a Isabel", "O Nascimento de Jesus em Belém", "A Apresentação do Menino Jesus no Templo", "A Perda e o Encontro do Menino Jesus no Templo")
-    "Luminosos" -> listOf("O Batismo de Jesus no Jordão", "A autorrevelação de Jesus nas Bodas de Caná", "O Anúncio do Reino de Deus e o convite à conversão", "A Transfiguração de Jesus", "A Instituição da Eucaristia")
-    "Dolorosos" -> listOf("A Agonia de Jesus no Horto das Oliveiras", "A Flagelação de Jesus", "A Coroação de Espinhos", "Jesus carrega a Cruz até o Calvário", "A Crucifixão e Morte de Jesus")
-    else -> listOf("A Ressurreição de Jesus", "A Ascensão de Jesus ao Céu", "A Descida do Espírito Santo", "A Assunção de Maria ao Céu", "A Coroação de Maria como Rainha do Céu e da Terra")
-}
-
-private fun buildRosarySteps(set: String): List<RosaryStep> = buildList {
+private fun buildRosarySteps(set: RosarySet): List<RosaryStep> = buildList {
     add(RosaryStep("Sinal da Cruz", "Inicie a oração colocando-se na presença da Santíssima Trindade.", "Orações iniciais"))
     add(RosaryStep("Creio", "Professe a fé da Igreja.", "Orações iniciais"))
     add(RosaryStep("Pai-Nosso", "Reze a oração ensinada por Jesus.", "Orações iniciais"))
     add(RosaryStep("Três Ave-Marias", "Reze pelas virtudes da fé, esperança e caridade.", "Orações iniciais"))
     add(RosaryStep("Glória ao Pai", "Dê glória à Santíssima Trindade.", "Orações iniciais"))
-    mysteryMeditations(set).forEachIndexed { index, mystery ->
-        val decade = index + 1
-        add(RosaryStep("Mistério $decade — $mystery", "Contemple este mistério da vida de Cristo com Maria.", "Dezena $decade"))
-        add(RosaryStep("Pai-Nosso", "Apresente a intenção desta dezena.", "Dezena $decade"))
-        add(RosaryStep("Dez Ave-Marias", "Reze dez Ave-Marias enquanto contempla o mistério.", "Dezena $decade"))
-        add(RosaryStep("Glória ao Pai", "Conclua a dezena dando glória a Deus.", "Dezena $decade"))
-        add(RosaryStep("Oração de Fátima (opcional)", "Pode ser rezada ao final de cada dezena.", "Dezena $decade"))
+    rosaryMysteries[set].orEmpty().forEach { mystery ->
+        val decade = mystery.number
+        add(RosaryStep("Mistério $decade — ${mystery.title}", "Contemple este mistério da vida de Cristo com Maria.", "Dezena $decade", mystery))
+        add(RosaryStep("Pai-Nosso", "Apresente a intenção desta dezena.", "Dezena $decade", mystery))
+        add(RosaryStep("Dez Ave-Marias", "Reze dez Ave-Marias enquanto contempla o mistério.", "Dezena $decade", mystery))
+        add(RosaryStep("Glória ao Pai", "Conclua a dezena dando glória a Deus.", "Dezena $decade", mystery))
+        add(RosaryStep("Oração de Fátima (opcional)", "Pode ser rezada ao final de cada dezena.", "Dezena $decade", mystery))
     }
     add(RosaryStep("Salve-Rainha", "Encerre confiando sua oração à intercessão de Nossa Senhora.", "Encerramento"))
     add(RosaryStep("Sinal da Cruz", "Finalize a oração.", "Encerramento"))
@@ -111,7 +105,7 @@ internal fun RosaryGuideScreen(
         else -> "Boa noite"
     }
     var stepIndex by remember { mutableStateOf(0) }
-    val steps = remember(mysterySet) { buildRosarySteps(mysterySet) }
+    val steps = remember(selectedSet) { buildRosarySteps(selectedSet) }
     val current = steps[stepIndex]
     val progress = (stepIndex + 1).toFloat() / steps.size.toFloat()
 
@@ -152,7 +146,7 @@ internal fun RosaryGuideScreen(
                     Text(mystery.title, color = RosaryWine, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                     Text(mystery.meditation, color = RosaryInk.copy(alpha = .78f), fontSize = 13.sp)
                     Text("Sagrada Escritura · ${mystery.scripture}", color = RosaryWine, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                    Text("Cena a ilustrar: ${mystery.imageDescription}", color = RosaryInk.copy(alpha = .58f), fontSize = 11.sp)
+                    Text(mystery.imageDescription, color = RosaryInk.copy(alpha = .58f), fontSize = 11.sp)
                 }
             }
         }
@@ -161,6 +155,12 @@ internal fun RosaryGuideScreen(
                 Text(current.section.uppercase(), color = RosaryGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
                 Text(current.title, color = RosaryIvory, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
                 Text(current.subtitle, color = RosaryIvory.copy(alpha = .88f), fontSize = 14.sp)
+                current.mystery?.let { mystery ->
+                    Spacer(Modifier.height(4.dp))
+                    Text(mystery.title, color = RosaryGold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(mystery.meditation, color = RosaryIvory.copy(alpha = .9f), fontSize = 13.sp)
+                    Text("Sagrada Escritura · ${mystery.scripture}", color = RosaryIvory.copy(alpha = .78f), fontSize = 11.sp)
+                }
                 Text("Etapa ${stepIndex + 1} de ${steps.size}", color = RosaryIvory.copy(alpha = .72f), fontSize = 11.sp)
                 LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth(), color = RosaryGold, trackColor = RosaryIvory.copy(alpha = .2f))
             }
