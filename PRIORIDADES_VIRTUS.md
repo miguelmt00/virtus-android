@@ -7,10 +7,10 @@
   - Tela de oração reorganizada em um fluxo único: oração atual no topo, imagem do mistério em destaque, meditação e referência bíblica, progresso e controles de etapa.
   - Sequência completa incluída: Sinal da Cruz, Credo, Pai-Nosso, três Ave-Marias iniciais (fé, esperança e caridade), Glória, cinco mistérios, Pai-Nosso e dez Ave-Marias individuais em cada dezena, Glória, oração de Fátima opcional e encerramento com Salve-Rainha e Sinal da Cruz.
   - Cada Ave-Maria das dezenas é uma etapa própria; as dez contas permanecem visíveis no indicador de progresso e a imagem do mistério continua durante a dezena.
-  - No Santo Terço, a imagem aparece limpa, sem faixa de autoria/licença ou chamada para abrir o Wikimedia. Os metadados de origem continuam disponíveis no componente reutilizado pelo Calendário Litúrgico.
+  - No Santo Terço, a imagem aparece limpa, sem faixa de autoria/licença ou chamada para abrir o Wikimedia. O componente aceita ilustrações locais empacotadas; enquanto a coleção final não é incluída no APK, mantém a busca de cena como alternativa sem créditos visíveis.
   - Testes adicionados para conferir as 79 etapas, as 50 Ave-Marias individuais das dezenas, as três Ave-Marias iniciais, o vínculo da imagem/meditação/referência ao mistério e a oração opcional.
   - Build versionada para VIRTUS 0.4.4 (versionCode 8).
-  - Pendente: validar visualmente em aparelho; revisar individualmente a adequação iconográfica das 20 imagens; substituir a busca online por coleção local curada e estável para funcionamento offline.
+  - Pendente: validar visualmente em aparelho; revisar individualmente a adequação iconográfica dos 20 resultados; empacotar a coleção local definitiva para dispensar internet durante a oração.
 
 ## Em andamento — Calendário Litúrgico
 - [ ] Aprimorar o calendário brasileiro existente, sem criar módulo duplicado.
