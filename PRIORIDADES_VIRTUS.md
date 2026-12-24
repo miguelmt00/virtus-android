@@ -8,9 +8,10 @@
 
 ## Em andamento — Calendário Litúrgico
 - [ ] Aprimorar o calendário brasileiro existente, sem criar módulo duplicado.
-  - Cartão Santo do Dia agora apresenta os santos e as biografias breves já cadastradas para a data selecionada.
+  - Cartão Santo do Dia apresenta os santos e as biografias breves cadastradas para a data selecionada.
+  - Tela nativa de detalhes criada, exibindo descrição, natureza do registro e fonte informada para cada santo.
   - Recordações hagiográficas permanecem diferenciadas do grau litúrgico celebrado na Missa.
-  - Pendente: revisão da precisão do calendário brasileiro, ampliação e validação das fontes hagiográficas, melhorias nos detalhes das celebrações e validação de build/testes.
+  - Pendente: imagens sacras individuais e contextualizadas, ampliação das biografias com fontes verificadas, revisão da precisão do calendário brasileiro e validação de build/testes.
 
 ## Reservado para discussão
 - [ ] Widget espiritual Android — discutir requisitos com o usuário antes de iniciar qualquer implementação.
