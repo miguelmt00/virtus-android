@@ -870,6 +870,7 @@ internal fun LiturgicalCalendarScreen(
                 item {
                     SaintOfDayCard(
                         date = selectedDate,
+                        events = selectedEvents,
                         onOpen = { activePage = "saint" }
                     )
                 }
@@ -915,25 +916,62 @@ internal fun LiturgicalCalendarScreen(
 @Composable
 private fun SaintOfDayCard(
     date: LocalDate,
+    events: List<LiturgicalEvent>,
     onOpen: () -> Unit
 ) {
     val context = LocalContext.current
     val locale = Locale("pt", "BR")
     val dateLabel = date.format(java.time.format.DateTimeFormatter.ofPattern("d 'de' MMMM", locale))
+    val saintEvents = events.filter { event ->
+        event.scope.contains("Recordação", ignoreCase = true) ||
+            event.title.startsWith("São ", ignoreCase = true) ||
+            event.title.startsWith("Santo ", ignoreCase = true) ||
+            event.title.startsWith("Santa ", ignoreCase = true) ||
+            event.title.startsWith("Santos ", ignoreCase = true) ||
+            event.title.startsWith("Bem-aventurada ", ignoreCase = true) ||
+            event.title.startsWith("Bem-aventurado ", ignoreCase = true) ||
+            event.title.startsWith("Beata ", ignoreCase = true) ||
+            event.title.startsWith("Beato ", ignoreCase = true)
+    }
+
     Card(colors = CardDefaults.cardColors(containerColor = CalendarPaper), shape = RoundedCornerShape(18.dp)) {
         Column(
             Modifier.fillMaxWidth().padding(15.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp)
+            verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             Text("SANTO DO DIA", color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
             Text("Santos e testemunhos de santidade · $dateLabel", color = CalendarInk, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Text(
-                "Consulte a imagem, a biografia breve e a memória hagiográfica correspondente a esta data. O santo do dia é apresentado separadamente do grau litúrgico celebrado na Missa.",
+                "Conheça os santos lembrados nesta data. As recordações devocionais aparecem separadas do grau litúrgico efetivamente celebrado na Missa.",
                 color = CalendarInk.copy(alpha = .76f),
                 fontSize = 12.sp
             )
+
+            if (saintEvents.isEmpty()) {
+                Text(
+                    "Ainda não há um santo cadastrado nesta data na base local. Consulte uma fonte hagiográfica para conhecer outras comemorações do dia.",
+                    color = CalendarMuted,
+                    fontSize = 12.sp
+                )
+            } else {
+                saintEvents.forEach { saint ->
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFFF3EBDD))
+                            .padding(11.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(saint.title, color = CalendarWine, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text(saint.rank, color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(saint.description, color = CalendarInk.copy(alpha = .82f), fontSize = 12.sp)
+                        Text("Fonte: ${saint.source}", color = CalendarMuted, fontSize = 9.sp)
+                    }
+                }
+            }
+
             Button(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
-                Text("Ver imagem e história do santo")
+                Text("Consultar mais sobre o santo do dia")
             }
             TextButton(
                 onClick = { openExternal(context, "https://santo.cancaonova.com/santos/") },
