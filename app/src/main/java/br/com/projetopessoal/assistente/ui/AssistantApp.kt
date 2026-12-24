@@ -707,6 +707,28 @@ private fun EntryEditorDialog(
 }
 
 @Composable
+private fun RosaryFeatureCard(onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = Wine),
+        shape = RoundedCornerShape(18.dp)
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Default.Favorite, contentDescription = null, tint = Gold, modifier = Modifier.size(28.dp))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("Santo Terço", color = Ivory, fontWeight = FontWeight.SemiBold)
+                Text("Reze com os mistérios do dia e acompanhe cada dezena.", color = Ivory.copy(alpha = .82f), fontSize = 11.sp)
+            }
+            Icon(Icons.Default.ChevronRight, contentDescription = "Abrir Santo Terço", tint = Gold)
+        }
+    }
+}
+
+@Composable
 private fun LectioDivinaCard(context: Context) {
     val prefs = remember(context) { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
     var reading by remember(prefs) { mutableStateOf(prefs.getString("lectio_reading", "").orEmpty()) }
