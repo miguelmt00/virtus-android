@@ -21,7 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
@@ -728,7 +728,7 @@ internal fun LiturgicalCalendarScreen(
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Voltar", tint = CalendarWine)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar", tint = CalendarWine)
                     }
                     Column(Modifier.weight(1f)) {
                         Text("VIRTUS · VIDA LITÚRGICA", color = CalendarWine, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
@@ -1015,7 +1015,7 @@ private fun SaintDetailScreen(
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Voltar", tint = CalendarWine)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar", tint = CalendarWine)
                     }
                     Column(Modifier.weight(1f)) {
                         Text("VIRTUS · VIDA LITÚRGICA", color = CalendarWine, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
@@ -1117,7 +1117,7 @@ private fun DailyLiturgyGuideCard(
                 fontSize = 12.sp
             )
             Text("${completed.size} de ${steps.size} etapas concluídas", color = CalendarWine, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-            LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
+            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
             steps.forEachIndexed { index, step ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(

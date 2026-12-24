@@ -29,7 +29,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -221,7 +221,7 @@ fun AssistantApp() {
         Icons.Default.Home,
         Icons.Default.CalendarMonth,
         Icons.Default.CheckCircle,
-        Icons.Default.MenuBook,
+        Icons.AutoMirrored.Filled.MenuBook,
         Icons.Default.Folder,
         Icons.Default.Favorite
     )
@@ -397,7 +397,7 @@ private fun HomeScreen(
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                QuickCard("Leituras", Icons.Default.MenuBook, readings.size, Modifier.weight(1f)) { onNavigate(3) }
+                QuickCard("Leituras", Icons.AutoMirrored.Filled.MenuBook, readings.size, Modifier.weight(1f)) { onNavigate(3) }
                 QuickCard("Projetos", Icons.Default.Folder, projects.size, Modifier.weight(1f)) { onNavigate(4) }
             }
         }
@@ -547,7 +547,7 @@ private fun EntryCard(
                 Icon(
                     imageVector = when (section) {
                         1 -> Icons.Default.CalendarMonth
-                        3 -> Icons.Default.MenuBook
+                        3 -> Icons.AutoMirrored.Filled.MenuBook
                         else -> Icons.Default.Favorite
                     },
                     contentDescription = null,
@@ -580,7 +580,7 @@ private fun EntryCard(
                 if (section == 3) {
                     Spacer(Modifier.height(5.dp))
                     LinearProgressIndicator(
-                        progress = entry.progress / 100f,
+                        progress = { entry.progress / 100f },
                         modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
                         color = Wine,
                         trackColor = Ivory

@@ -14,8 +14,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: virtus-android-${{ github.ref }}
-  cancel-in-progress: true
+  group: virtus-android-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -25,7 +25,7 @@ jobs:
 
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: true
 
@@ -52,7 +52,7 @@ jobs:
           fi
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -64,9 +64,10 @@ jobs:
         run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6.5.0
         with:
           gradle-version: '8.11.1'
+          cache-provider: basic
 
       - name: Verify real Android source paths and version
         shell: bash
@@ -91,6 +92,7 @@ jobs:
           test -s app/src/main/res/drawable-nodpi/mystery_luminous_5.jpg
           test -s app/src/main/res/drawable-nodpi/mystery_glorious_1.jpg
           test -s app/src/main/res/drawable-nodpi/mystery_glorious_5.jpg
+          python -c "from PIL import Image; from pathlib import Path; files=sorted(Path('app/src/main/res/drawable-nodpi').glob('mystery_*.jpg')); assert len(files) == 6, f'Expected six curated images, found {len(files)}'; [Image.open(p).verify() for p in files]; print('All six local Rosary images are valid JPEGs.')"
           test -f app/src/test/java/br/com/projetopessoal/assistente/ui/RosaryGuideFlowTest.kt
           test -f app/src/test/java/br/com/projetopessoal/assistente/ui/RosaryMysteriesTest.kt
           test -f app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
@@ -117,7 +119,7 @@ jobs:
           echo "APK generated: $APK_PATH" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload VIRTUS 0.4.4 APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: VIRTUS-0.4.4-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk

@@ -88,11 +88,32 @@ def optimize(filename: str, data: bytes) -> tuple[int, int, str]:
 
 def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    downloaded = 0
+    reused = 0
+
     for filename, metadata in ARTWORK.items():
+        destination = OUTPUT / filename
+        if destination.is_file():
+            try:
+                with Image.open(destination) as existing:
+                    if existing.format != "JPEG":
+                        raise ValueError(f"{destination} is not a JPEG")
+                    existing.verify()
+                print(f"{filename}: using verified local image; {metadata['title']}")
+                reused += 1
+                continue
+            except (OSError, ValueError):
+                destination.unlink(missing_ok=True)
+
         data = download(metadata["url"])
         width, height, digest = optimize(filename, data)
         print(f"{filename}: {width}x{height}; {len(data)} source bytes; SHA-256 {digest}; {metadata['title']}")
-    print(f"Prepared {len(ARTWORK)} approved local Rosary images in {OUTPUT.relative_to(ROOT)}")
+        downloaded += 1
+
+    print(
+        f"Prepared {len(ARTWORK)} approved local Rosary images "
+        f"({reused} reused, {downloaded} downloaded) in {OUTPUT.relative_to(ROOT)}"
+    )
 
 
 if __name__ == "__main__":
