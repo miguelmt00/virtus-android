@@ -9,10 +9,13 @@
   - Na contemplação, a imagem aparece primeiro e a meditação fica em um bloco próprio. Durante as orações, o texto fica no topo, a imagem permanece em destaque e a meditação não é repetida a cada Ave-Maria.
   - Sequência completa incluída: Sinal da Cruz, Credo, Pai-Nosso, três Ave-Marias iniciais (fé, esperança e caridade), Glória, cinco mistérios, Pai-Nosso e dez Ave-Marias individuais em cada dezena, Glória, oração de Fátima opcional e encerramento com Salve-Rainha e Sinal da Cruz.
   - Cada Ave-Maria das dezenas é uma etapa própria; as dez contas permanecem visíveis no indicador de progresso e a imagem do mistério continua durante a dezena.
-  - No Santo Terço, a imagem aparece limpa, sem faixa de autoria/licença ou chamada para abrir o Wikimedia. O componente aceita ilustrações locais empacotadas; enquanto a coleção final não é incluída no APK, mantém a busca de cena como alternativa sem créditos visíveis.
+  - No Santo Terço, as imagens são locais, sem faixas de autoria/licença ou chamadas para acervos; a busca automática foi removida para evitar imagens sem correspondência iconográfica.
+  - Primeira remessa de seis obras clássicas, com licença CC0/Open Access verificada, preparada em recursos drawable-nodpi: Anunciação, Natividade, Batismo no Jordão, Última Ceia, Ressurreição e Coroação de Maria.
+  - GitHub Actions baixa as seis fontes aprovadas, otimiza em JPEG mantendo a composição completa e persiste os arquivos na branch de desenvolvimento. A compilação também verifica a presença dos seis recursos.
+  - Nas orações iniciais, a imagem e a meditação do primeiro mistério acompanham a pessoa; nas dezenas, a oração vem primeiro e a imagem, a identificação, a referência bíblica e as contas ficam logo abaixo.
   - Testes adicionados para conferir as 79 etapas, as 50 Ave-Marias individuais das dezenas, as três Ave-Marias iniciais, o vínculo da imagem/meditação/referência ao mistério e a oração opcional.
   - Build versionada para VIRTUS 0.4.4 (versionCode 8).
-  - Pendente: validar visualmente em aparelho; revisar individualmente a adequação iconográfica dos 20 resultados; empacotar a coleção local definitiva para dispensar internet durante a oração.
+  - Pendente: confirmar a primeira execução do workflow que incorpora os seis arquivos, validar visualmente em aparelho e concluir a curadoria/empacotamento das outras 14 imagens.
 
 ## Em andamento — Calendário Litúrgico
 - [ ] Aprimorar o calendário brasileiro existente, sem criar módulo duplicado.
