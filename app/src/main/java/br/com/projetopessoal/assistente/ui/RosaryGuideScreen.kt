@@ -140,9 +140,13 @@ internal fun RosaryGuideScreen(
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text("MISTÉRIO ${mystery.number}", color = RosaryGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
                     Text(mystery.title, color = RosaryWine, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                    SaintArtwork(
+                        saintName = mystery.title,
+                        searchTerm = mystery.imageDescription,
+                        artworkDescription = "Representação sacra de ${mystery.title}"
+                    )
                     Text(mystery.meditation, color = RosaryInk.copy(alpha = .78f), fontSize = 13.sp)
                     Text("Sagrada Escritura · ${mystery.scripture}", color = RosaryWine, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                    Text(mystery.imageDescription, color = RosaryInk.copy(alpha = .58f), fontSize = 11.sp)
                 }
             }
         }
@@ -154,6 +158,11 @@ internal fun RosaryGuideScreen(
                 current.mystery?.let { mystery ->
                     Spacer(Modifier.height(4.dp))
                     Text(mystery.title, color = RosaryGold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    SaintArtwork(
+                        saintName = mystery.title,
+                        searchTerm = mystery.imageDescription,
+                        artworkDescription = "Representação sacra de ${mystery.title}"
+                    )
                     Text(mystery.meditation, color = RosaryIvory.copy(alpha = .9f), fontSize = 13.sp)
                     Text("Sagrada Escritura · ${mystery.scripture}", color = RosaryIvory.copy(alpha = .78f), fontSize = 11.sp)
                 }
