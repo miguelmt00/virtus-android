@@ -27,8 +27,8 @@ ARTWORK = {
         "url": "https://images.metmuseum.org/CRDImages/ep/original/DT5656.jpg",
     },
     "mystery_joyful_3.jpg": {
-        "title": "Adoration of the Shepherds — Juan Bautista Maíno",
-        "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Adoration_of_the_Shepherds%2C_by_Juan_Bautista_Maino%2C_Spanish%2C_1615-1620%2C_oil_on_canvas_-_Meadows_Museum_-_Southern_Methodist_University_-_DSC05409.jpg",
+        "title": "The Adoration of the Shepherds — El Greco",
+        "url": "https://images.metmuseum.org/CRDImages/ep/original/DP123919.jpg",
     },
     "mystery_luminous_1.jpg": {
         "title": "The Baptism of Christ — Sébastien Bourdon",
