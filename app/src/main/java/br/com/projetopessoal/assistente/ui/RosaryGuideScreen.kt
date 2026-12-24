@@ -54,13 +54,6 @@ private data class RosaryStep(
     val mystery: RosaryMystery? = null
 )
 
-private fun suggestedMysteries(day: DayOfWeek): String = when (day) {
-    DayOfWeek.MONDAY, DayOfWeek.SATURDAY -> "Gozosos"
-    DayOfWeek.TUESDAY, DayOfWeek.FRIDAY -> "Dolorosos"
-    DayOfWeek.WEDNESDAY, DayOfWeek.SUNDAY -> "Gloriosos"
-    DayOfWeek.THURSDAY -> "Luminosos"
-}
-
 private fun buildRosarySteps(set: RosarySet): List<RosaryStep> = buildList {
     add(RosaryStep("Sinal da Cruz", "Inicie a oração colocando-se na presença da Santíssima Trindade.", "Orações iniciais"))
     add(RosaryStep("Creio", "Professe a fé da Igreja.", "Orações iniciais"))
@@ -86,7 +79,8 @@ internal fun RosaryGuideScreen(
 ) {
     var currentDateTime by remember { mutableStateOf(LocalDateTime.now()) }
     var manuallySelected by remember { mutableStateOf(false) }
-    val suggested = suggestedMysteries(currentDateTime.dayOfWeek)
+    var stepIndex by remember { mutableStateOf(0) }
+    val suggested = suggestedRosarySet(currentDateTime.dayOfWeek).displayName
     var mysterySet by remember { mutableStateOf(suggested) }
     val selectedSet = RosarySet.values().first { it.displayName == mysterySet }
     val selectedMysteries = rosaryMysteries[selectedSet].orEmpty()
@@ -97,14 +91,16 @@ internal fun RosaryGuideScreen(
         }
     }
     LaunchedEffect(suggested, manuallySelected) {
-        if (!manuallySelected) mysterySet = suggested
+        if (!manuallySelected) {
+            mysterySet = suggested
+            stepIndex = 0
+        }
     }
     val greeting = when (currentDateTime.hour) {
         in 5..11 -> "Bom dia"
         in 12..17 -> "Boa tarde"
         else -> "Boa noite"
     }
-    var stepIndex by remember { mutableStateOf(0) }
     val steps = remember(selectedSet) { buildRosarySteps(selectedSet) }
     val current = steps[stepIndex]
     val progress = (stepIndex + 1).toFloat() / steps.size.toFloat()
