@@ -93,9 +93,9 @@ internal fun RosaryGuideScreen(
     var currentDateTime by remember { mutableStateOf(LocalDateTime.now()) }
     var manuallySelected by remember { mutableStateOf(false) }
     val suggested = suggestedMysteries(currentDateTime.dayOfWeek)
+    var mysterySet by remember { mutableStateOf(suggested) }
     val selectedSet = RosarySet.values().first { it.displayName == mysterySet }
     val selectedMysteries = rosaryMysteries[selectedSet].orEmpty()
-    var mysterySet by remember { mutableStateOf(suggestedMysteries(LocalDateTime.now().dayOfWeek)) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(60_000L)
