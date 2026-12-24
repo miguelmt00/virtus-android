@@ -37,5 +37,19 @@
 ## Reservado para discussão
 - [ ] Widget espiritual Android — discutir requisitos com o usuário antes de iniciar qualquer implementação.
 
+## Identidade visual e ícone
+- [ ] Revisar a identidade do VIRTUS com inspiração na heráldica e na cavalaria cristã.
+  - Direção em discussão: azul-marinho e dourado, com Cruz de Malta de oito pontas e linguagem de brasão/insígnia medieval.
+  - O ícone atualmente integrado ainda usa fundo vinho (#521F32) e uma cruz vetorial dourada de quatro braços; não é a Cruz de Malta.
+  - Os arquivos PNG `virtus_icon.png` (raiz e drawable-nodpi) não são a fonte do launcher atual: `ic_launcher.xml` aponta para `virtus_launcher_foreground.xml`.
+  - Não substituir o ícone nem a paleta geral antes de comparar a proposta visual e confirmar se o azul-marinho será exclusivo do ícone ou também da interface.
+
+## Higiene do repositório e pull requests
+- [x] Auditoria da branch de desenvolvimento: PR #3 está aberto em rascunho, aponta para `main`, está 71 commits à frente e 0 atrás; GitHub reporta mergeabilidade. A execução Actions #242 passou no SHA atual da auditoria.
+- [ ] PR #1 (`feat/virtus-home-notifications`) está aberto, mas o GitHub reporta `mergeable=false` / `dirty`: há conflito de integração. Revisar e reaproveitar as funcionalidades úteis antes de decidir fechar ou reconstruir o PR.
+- [ ] PR #2 (`design/ui-ux-pro-max-foundation`) está aberto e limpo, mas tem como base `feat/virtus-reminders-streak-rosary-07`, não `main`; avaliar a cadeia de branches e a diferença de versão antes de integrá-lo.
+- [x] README principal corrigido para refletir a versão atual e orientar trabalho pela branch de desenvolvimento, sem instruir commits diretos em `main`.
+- [ ] Adicionar Gradle Wrapper ao repositório para builds locais reproduzíveis; o workflow atual instala Gradle 8.11.1 explicitamente e continua funcional.
+
 ## Regra de conclusão
 Uma prioridade só deve ser marcada como concluída depois da implementação funcional, integração na navegação do app e validação de build. Não marcar como concluída apenas por existir documentação ou estrutura inicial.
