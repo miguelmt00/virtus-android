@@ -30,7 +30,7 @@ internal val rosaryMysteries: Map<RosarySet, List<RosaryMystery>> = mapOf(
         RosaryMystery(1, "A Anunciação do Anjo a Maria", "Contemple o sim livre e confiante de Maria ao chamado de Deus.", "Lucas 1, 26-38", "mystery_joyful_1", "O anjo Gabriel anuncia a Encarnação a Maria."),
         RosaryMystery(2, "A Visitação de Maria a Isabel", "Maria leva Jesus consigo e serve Isabel com alegria e humildade.", "Lucas 1, 39-56", "mystery_joyful_2", "Maria visita Isabel na região montanhosa."),
         RosaryMystery(3, "O Nascimento de Jesus em Belém", "Adore o Filho de Deus que se faz pequeno e nasce por amor a nós.", "Lucas 2, 1-20", "mystery_joyful_3", "O Menino Jesus na manjedoura, com Maria e José."),
-        RosaryMystery(4, "A Apresentação de Jesus no Templo", "Com Maria e José, ofereça a Deus sua vida e acolha Jesus, luz das nações.", "Lucas 2, 22- a 40", "mystery_joyful_4", "Maria e José apresentam Jesus no Templo diante de Simeão."),
+        RosaryMystery(4, "A Apresentação de Jesus no Templo", "Com Maria e José, ofereça a Deus sua vida e acolha Jesus, luz das nações.", "Lucas 2, 22-40", "mystery_joyful_4", "Maria e José apresentam Jesus no Templo diante de Simeão."),
         RosaryMystery(5, "O Encontro do Menino Jesus no Templo", "Procure Jesus com perseverança e coloque a vontade do Pai no centro da vida.", "Lucas 2, 41-52", "mystery_joyful_5", "Jesus adolescente dialoga com os doutores no Templo.")
     ),
     RosarySet.LUMINOUS to listOf(
