@@ -962,6 +962,7 @@ private fun SaintOfDayCard(
                             .padding(11.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
+                        SaintArtwork(saintName = saint.title)
                         Text(saint.title, color = CalendarWine, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         Text(saint.rank, color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         Text(saint.description, color = CalendarInk.copy(alpha = .82f), fontSize = 12.sp)
@@ -1045,6 +1046,7 @@ private fun SaintDetailScreen(
                 items(saintEvents, key = { "saint-detail-${it.date}-${it.title}" }) { saint ->
                     Card(colors = CardDefaults.cardColors(containerColor = CalendarPaper), shape = RoundedCornerShape(18.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SaintArtwork(saintName = saint.title)
                             Text(saint.title, color = CalendarWine, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                             Text(saint.rank.uppercase(), color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .7.sp)
                             Text(saint.description, color = CalendarInk, fontSize = 14.sp)
