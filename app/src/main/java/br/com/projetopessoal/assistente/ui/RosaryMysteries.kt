@@ -37,7 +37,7 @@ internal val rosaryMysteries: Map<RosarySet, List<RosaryMystery>> = mapOf(
         RosaryMystery(1, "O Batismo de Jesus no Jordão", "Recorde seu próprio Batismo e renove a disposição de viver como filho amado do Pai.", "Mateus 3, 13-17", "mystery_luminous_1", "The Baptism of Christ by John the Baptist in the Jordan River."),
         RosaryMystery(2, "A autorrevelação de Jesus nas Bodas de Caná", "Peça a Maria que o ajude a fazer tudo o que Jesus disser.", "João 2, 1-12", "mystery_luminous_2", "The Wedding at Cana: Jesus turns water into wine."),
         RosaryMystery(3, "O Anúncio do Reino de Deus e o convite à conversão", "Escute o chamado de Cristo à conversão e procure sinais concretos do Reino.", "Marcos 1, 14-15; Mateus 5, 1-12", "mystery_luminous_3", "Jesus preaching the Kingdom of God and teaching the crowds."),
-        RosaryMystery(4, "A Transfiguração de Jesus", "Contemple a glória de Cristo e deixe que sua luz fortaleça sua fé nas provações.", "Lucas 9, 28-36", "mystery_luminous_4", "The Transfiguration of Jesus before Peter James and John."),
+        RosaryMystery(4, "A Transfiguração de Jesus", "Contemple a glória de Cristo e deixe que sua luz fortaleça sua fé nas provações.", "Lucas 9, 28-36", "mystery_luminous_4", "The Transfiguration of Christ before Peter James and John."),
         RosaryMystery(5, "A Instituição da Eucaristia", "Adore Jesus presente na Eucaristia e aprenda a oferecer a própria vida por amor.", "Lucas 22, 14-20; 1 Coríntios 11, 23-26", "mystery_luminous_5", "The Last Supper: Jesus institutes the Eucharist.")
     ),
     RosarySet.SORROWFUL to listOf(
