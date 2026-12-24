@@ -30,7 +30,7 @@ Não selecionar automaticamente arquivos sob CC BY, BY-SA ou outras licenças qu
 | Gozosos 2 — Visitação | Domingos António de Sequeira, *Visitation*, The Met, 80.3.514. Desenho, 2.387 × 3.916 px. | CC0 identificado na página individual. A cena corresponde, mas é desenho, não pintura a óleo; usar apenas se a curadoria aceitar variedade de técnica. | Reserva |
 | Gozosos 3 — Nascimento de Jesus | Juan Bautista Maíno, *Adoration of the Shepherds*, 1615–1620, Meadows Museum. Óleo sobre tela, 3.421 × 4.416 px. | CC0 1.0 identificado na página individual. Correspondência forte com a Natividade. | Primeira remessa — recurso local |
 | Luminosos 1 — Batismo no Jordão | Sébastien Bourdon, *The Baptism of Christ*, The Met, 1974.2. Pintura, 2.880 × 3.722 px. | CC0 identificado na página individual. Pintura do século XVII e enquadramento vertical; correspondência exata. | Primeira remessa — recurso local |
-| Luminosos 5 — Instituição da Eucaristia | *The Last Supper*, pintor neerlandês anônimo (maneirismo de Antuérpia), The Met, 17.190.18a–c, 1515–1520. 3.811 × 2.623 px. | CC0 identificado na página individual. A composição original do tríptico é preservada com enquadramento Fit, sem corte. | Primeira remessa — recurso local |
+| Luminosos 5 — Instituição da Eucaristia | Sebastiano Ricci, *The Last Supper*, 1713/1714, National Gallery of Art, 1943.4.32. Óleo sobre tela. | A NGA identifica a imagem como livre e em domínio público. Pintura única, sem divisão em painéis. | Primeira remessa — recurso local |
 | Gloriosos 1 — Ressurreição | Johann König, *The Resurrection of Christ*, 1622, Cleveland Museum of Art, 2017.192. Óleo sobre cobre. | API oficial confirma share_license_status CC0 e disponibiliza versão print de 2.561 × 3.400 px. | Primeira remessa — recurso local |
 | Gloriosos 4 — Assunção | Noël Coypel, *The Assumption of the Virgin*, The Met, 1981.15.3. Desenho, 2.987 × 3.761 px. | CC0 identificado na página individual. Representa o episódio, mas é desenho; manter como reserva até encontrar uma pintura com correspondência estética melhor. | Reserva |
 | Gloriosos 5 — Coroação de Maria | Annibale Carracci, *The Coronation of the Virgin*, The Met, 1971.155. Óleo sobre tela, 3.803 × 3.153 px. | CC0 identificado na página individual. Composição clássica, luminosa e muito próxima da estética aprovada. | Primeira remessa — recurso local |
@@ -41,7 +41,7 @@ Não selecionar automaticamente arquivos sob CC BY, BY-SA ou outras licenças qu
 - Sequeira — Visitação (The Met / CC0): https://commons.wikimedia.org/wiki/File:Visitation_MET_DP800656.jpg
 - Maíno — Adoração dos Pastores (CC0): https://commons.wikimedia.org/wiki/File:Adoration_of_the_Shepherds,_by_Juan_Bautista_Maino,_Spanish,_1615-1620,_oil_on_canvas_-_Meadows_Museum_-_Southern_Methodist_University_-_DSC05409.jpg
 - Bourdon — Batismo de Cristo (The Met / CC0): https://commons.wikimedia.org/wiki/File:The_Baptism_of_Christ_MET_DT10696.jpg
-- Última Ceia (The Met / CC0): https://commons.wikimedia.org/wiki/File:The_Last_Supper_MET_DT2910.jpg
+- Sebastiano Ricci — Última Ceia (NGA / domínio público): https://www.nga.gov/artworks/12130-last-supper
 - König — Ressurreição (Cleveland Museum of Art / Open Access): https://www.clevelandart.org/art/2017.192
 - Coypel — Assunção (The Met / CC0): https://commons.wikimedia.org/wiki/File:The_Assumption_of_the_Virgin_MET_DP200980.jpg
 - Carracci — Coroação da Virgem (The Met / CC0): https://commons.wikimedia.org/wiki/File:The_Coronation_of_the_Virgin_MET_DT11343.jpg
@@ -55,11 +55,12 @@ O script `scripts/fetch_rosary_artwork.py` baixa e otimiza as obras aprovadas pa
 | `mystery_joyful_1.jpg` | Gozosos 1 | Anunciação — Philippe de Champaigne | The Met / Wikimedia Commons | CC0 1.0 |
 | `mystery_joyful_3.jpg` | Gozosos 3 | Adoração dos Pastores — Juan Bautista Maíno | Meadows Museum / Wikimedia Commons | CC0 |
 | `mystery_luminous_1.jpg` | Luminosos 1 | Batismo de Cristo — Sébastien Bourdon | The Met / Wikimedia Commons | CC0 1.0 |
-| `mystery_luminous_5.jpg` | Luminosos 5 | Última Ceia — autor neerlandês anônimo | The Met / Wikimedia Commons | CC0 1.0 |
+| `mystery_luminous_5.jpg` | Luminosos 5 | Última Ceia — Sebastiano Ricci | National Gallery of Art | Domínio público |
+
 | `mystery_glorious_1.jpg` | Gloriosos 1 | Ressurreição — Johann König | Cleveland Museum of Art | share_license_status: CC0 |
 | `mystery_glorious_5.jpg` | Gloriosos 5 | Coroação da Virgem — Annibale Carracci | The Met / Wikimedia Commons | CC0 1.0 |
 
-O workflow `.github/workflows/build-apk.yml` executa o script em uma branch de desenvolvimento, persiste os JPEGs baixados no GitHub e verifica a presença de cada arquivo antes dos testes e da compilação. Para a obra do Cleveland Museum, a origem escolhida é a URL `2017.192_print.jpg`; não usar o TIFF integral de aproximadamente 500 MB.
+O workflow `.github/workflows/build-apk.yml` executa o script em uma branch de desenvolvimento, persiste os JPEGs baixados no GitHub e verifica a presença de cada arquivo antes dos testes e da compilação. Para a obra do Cleveland Museum, a origem escolhida é a URL `2017.192_print.jpg`; não usar o TIFF integral de aproximadamente 500 MB. A Última Ceia usa o arquivo IIIF original da National Gallery of Art (obra 1943.4.32), indicada pelo museu como domínio público.
 
 ## Fontes prioritárias para continuar a busca
 
