@@ -1048,7 +1048,7 @@ private fun SaintDetailScreen(
                             Text(saint.title, color = CalendarWine, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                             Text(saint.rank.uppercase(), color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .7.sp)
                             Text(saint.description, color = CalendarInk, fontSize = 14.sp)
-                            androidx.compose.material3.HorizontalDivider(color = CalendarGold.copy(alpha = .35f))
+                            Spacer(Modifier.fillMaxWidth().height(1.dp).background(CalendarGold.copy(alpha = .35f)))
                             Text("Natureza do registro", color = CalendarWine, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Text(saint.scope, color = CalendarInk.copy(alpha = .82f), fontSize = 12.sp)
                             Text("Fonte informada na base", color = CalendarWine, fontSize = 11.sp, fontWeight = FontWeight.Bold)
