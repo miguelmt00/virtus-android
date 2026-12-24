@@ -6,6 +6,12 @@
   - Tela de oração guiada integrada à seção Fé.
   - Pendente: apresentar as 20 imagens sacras individuais na galeria e validar a compilação/testes no GitHub Actions.
 
+## Em andamento — Calendário Litúrgico
+- [ ] Aprimorar o calendário brasileiro existente, sem criar módulo duplicado.
+  - Cartão Santo do Dia agora apresenta os santos e as biografias breves já cadastradas para a data selecionada.
+  - Recordações hagiográficas permanecem diferenciadas do grau litúrgico celebrado na Missa.
+  - Pendente: revisão da precisão do calendário brasileiro, ampliação e validação das fontes hagiográficas, melhorias nos detalhes das celebrações e validação de build/testes.
+
 ## Reservado para discussão
 - [ ] Widget espiritual Android — discutir requisitos com o usuário antes de iniciar qualquer implementação.
 
