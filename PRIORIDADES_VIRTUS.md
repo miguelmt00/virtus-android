@@ -7,7 +7,9 @@
   - Catálogo dos 20 mistérios adicionado.
   - Tela de oração guiada integrada à seção Fé.
   - O guia utiliza o mesmo catálogo dos 20 mistérios, evitando listas duplicadas; meditação e referência bíblica acompanham cada etapa da dezena.
-  - Pendente: criar e integrar as 20 imagens sacras individuais na galeria e validar a experiência visual no aparelho.
+  - Nova integração: cada mistério solicita uma imagem ao Wikimedia Commons usando a descrição específica da cena; a imagem aparece na galeria e também durante a etapa correspondente da oração guiada.
+  - A interface mantém autoria, licença e acesso à página de origem; resultados ausentes usam fallback neutro.
+  - Pendente: revisão iconográfica individual dos 20 resultados, seleção curada de obras adequadas, empacotamento de imagens estáveis no app e validação visual em aparelho. A busca online não é considerada substituta da galeria definitiva offline.
 
 ## Em andamento — Calendário Litúrgico
 - [ ] Aprimorar o calendário brasileiro existente, sem criar módulo duplicado.
