@@ -36,7 +36,7 @@ ARTWORK = {
     },
     "mystery_luminous_5.jpg": {
         "title": "The Last Supper — Netherlandish painter, Antwerp Mannerism",
-        "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/The_Last_Supper_MET_DT2910.jpg",
+        "url": "https://api.nga.gov/iiif/0db8b561-cb20-4940-bc13-3cf247f9c078/full/full/0/default.jpg?attachment_filename=the_last_supper_1943.4.32.jpg",
     },
     "mystery_glorious_1.jpg": {
         "title": "The Resurrection of Christ — Johann König",
