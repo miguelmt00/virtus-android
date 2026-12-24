@@ -272,13 +272,9 @@ internal fun RosaryGuideScreen(
 
             current.mystery?.let { mystery ->
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    SaintArtwork(
-                        saintName = mystery.title,
-                        searchTerm = mystery.imageDescription,
-                        artworkDescription = "Representação sacra de ${mystery.title}",
-                        imageHeight = 224.dp,
-                        showAttribution = false,
-                        showUnavailableMessage = false
+                    RosaryMysteryArtwork(
+                        mystery = mystery,
+                        imageHeight = 224.dp
                     )
                     if (!current.isContemplation) {
                         Text(
