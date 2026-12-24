@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -59,7 +60,10 @@ internal fun SaintArtwork(
     saintName: String,
     modifier: Modifier = Modifier,
     searchTerm: String = saintName,
-    artworkDescription: String = "Imagem de $saintName"
+    artworkDescription: String = "Imagem de $saintName",
+    imageHeight: Dp = 184.dp,
+    showAttribution: Boolean = true,
+    showUnavailableMessage: Boolean = true
 ) {
     val context = LocalContext.current
     val state = produceState(
@@ -79,7 +83,7 @@ internal fun SaintArtwork(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .height(184.dp),
+            .height(imageHeight),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFFECE2D3))
     ) {
@@ -92,35 +96,37 @@ internal fun SaintArtwork(
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .fillMaxWidth()
-                        .background(Color.Black.copy(alpha = 0.68f))
-                        .clickable {
-                            runCatching {
-                                val intent = android.content.Intent(
-                                    android.content.Intent.ACTION_VIEW,
-                                    android.net.Uri.parse(artwork.filePage)
-                                )
-                                context.startActivity(intent)
+                if (showAttribution) {
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .fillMaxWidth()
+                            .background(Color.Black.copy(alpha = 0.68f))
+                            .clickable {
+                                runCatching {
+                                    val intent = android.content.Intent(
+                                        android.content.Intent.ACTION_VIEW,
+                                        android.net.Uri.parse(artwork.filePage)
+                                    )
+                                    context.startActivity(intent)
+                                }
                             }
-                        }
-                        .padding(horizontal = 10.dp, vertical = 7.dp)
-                ) {
-                    Text(
-                        "Imagem: Wikimedia Commons",
-                        color = Color.White,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        "Autor: ${artwork.author} · Licença: ${artwork.license} · Toque para ver a origem",
-                        color = Color.White.copy(alpha = 0.9f),
-                        fontSize = 8.sp
-                    )
+                            .padding(horizontal = 10.dp, vertical = 7.dp)
+                    ) {
+                        Text(
+                            "Imagem: Wikimedia Commons",
+                            color = Color.White,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "Autor: ${artwork.author} · Licença: ${artwork.license} · Toque para ver a origem",
+                            color = Color.White.copy(alpha = 0.9f),
+                            fontSize = 8.sp
+                        )
+                    }
                 }
-            } else {
+            } else if (showUnavailableMessage) {
                 Column(
                     modifier = Modifier.align(Alignment.Center).padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -138,6 +144,10 @@ internal fun SaintArtwork(
                         color = Color(0xFF82766E),
                         fontSize = 10.sp
                     )
+                }
+            } else {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("✝", color = Color(0xFFC5A15B), fontSize = 40.sp)
                 }
             }
         }
