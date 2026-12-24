@@ -4,7 +4,8 @@
 - [ ] Santo Terço completo: galeria dos 20 mistérios com arte sacra individual, meditações, referências bíblicas, seleção automática pelo dia da semana, seleção manual e integração à oração guiada.
   - Catálogo dos 20 mistérios adicionado.
   - Tela de oração guiada integrada à seção Fé.
-  - Pendente: apresentar as 20 imagens sacras individuais na galeria e validar a compilação/testes no GitHub Actions.
+  - O guia utiliza o mesmo catálogo dos 20 mistérios, evitando listas duplicadas; meditação e referência bíblica acompanham cada etapa da dezena.
+  - Pendente: criar e integrar as 20 imagens sacras individuais na galeria e validar a experiência visual no aparelho.
 
 ## Em andamento — Calendário Litúrgico
 - [ ] Aprimorar o calendário brasileiro existente, sem criar módulo duplicado.
