@@ -12,7 +12,8 @@
   - Cartão Santo do Dia apresenta os santos e as biografias breves cadastradas para a data selecionada.
   - Tela nativa de detalhes criada, exibindo descrição, natureza do registro e fonte informada para cada santo.
   - Recordações hagiográficas permanecem diferenciadas do grau litúrgico celebrado na Missa.
-  - Pendente: imagens sacras individuais e contextualizadas, ampliação das biografias com fontes verificadas, revisão da precisão do calendário brasileiro e validação de build/testes.
+  - Primeira integração visual: componente de imagem do santo com busca no Wikimedia Commons, carregamento fora da thread principal, cache em memória e crédito/licença visíveis; quando não houver correspondência, o app informa a ausência em vez de inventar uma imagem.
+  - Pendente: validar a correspondência das imagens em aparelho, curar manualmente resultados ambíguos, ampliar biografias com fontes verificadas, revisar a precisão do calendário brasileiro e validar build/testes.
 
 ## Reservado para discussão
 - [ ] Widget espiritual Android — discutir requisitos com o usuário antes de iniciar qualquer implementação.
