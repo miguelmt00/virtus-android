@@ -174,8 +174,8 @@ private fun loadSaintArtwork(searchTerm: String): SaintArtwork? {
             ?: return null
 
         val queryWords = searchTerm.lowercase()
-            .replace(Regex("[^\\\\p{L}\\\\p{N} ]"), " ")
-            .split(Regex("\\\\s+"))
+            .replace(Regex("[^\\p{L}\\p{N} ]"), " ")
+            .split(Regex("\\s+"))
             .filter { it.length >= 4 && it !in setOf("with", "from", "into", "that", "this", "jesus", "mary") }
             .toSet()
         if (queryWords.isEmpty()) return null
@@ -196,8 +196,8 @@ private fun loadSaintArtwork(searchTerm: String): SaintArtwork? {
                 ?: return@mapNotNull null
             val title = page.optString("title")
             val normalizedTitle = title.lowercase()
-                .replace(Regex("[^\\\\p{L}\\\\p{N} ]"), " ")
-            val titleWords = normalizedTitle.split(Regex("\\\\s+")).toSet()
+                .replace(Regex("[^\\p{L}\\p{N} ]"), " ")
+            val titleWords = normalizedTitle.split(Regex("\\s+")).toSet()
             val relevance = queryWords.count { word ->
                 word in titleWords || titleWords.any { titleWord ->
                     titleWord.length >= 5 && (titleWord.startsWith(word) || word.startsWith(titleWord))
@@ -207,7 +207,7 @@ private fun loadSaintArtwork(searchTerm: String): SaintArtwork? {
 
             val artistHtml = metadata.optJSONObject("Artist")?.optString("value").orEmpty()
             val artist = Html.fromHtml(artistHtml, Html.FROM_HTML_MODE_LEGACY)
-                .toString().replace(Regex("\\\\s+"), " ").trim()
+                .toString().replace(Regex("\\s+"), " ").trim()
                 .ifBlank { "Autor não identificado" }
             val filePage = "https://commons.wikimedia.org/wiki/" +
                 URLEncoder.encode(title.replace(' ', '_'), "UTF-8")
