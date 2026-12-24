@@ -56,6 +56,9 @@ jobs:
           test -f app/src/main/java/br/com/projetopessoal/assistente/ui/AssistantApp.kt
           test -f app/src/main/java/br/com/projetopessoal/assistente/ui/LiturgicalCalendar.kt
           test -f app/src/main/java/br/com/projetopessoal/assistente/ui/DailyLiturgyWebPage.kt
+          test -f app/src/main/java/br/com/projetopessoal/assistente/ui/RosaryMysteries.kt
+          test -f app/src/main/java/br/com/projetopessoal/assistente/ui/RosaryGuideScreen.kt
+          test -f app/src/test/java/br/com/projetopessoal/assistente/ui/RosaryMysteriesTest.kt
           test -f app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           grep -q 'id("com.android.application") version "8.9.1" apply false' build.gradle.kts
           grep -q 'versionCode = 7' app/build.gradle.kts
@@ -63,6 +66,9 @@ jobs:
           grep -q 'fun LiturgicalCalendarScreen' app/src/main/java/br/com/projetopessoal/assistente/ui/LiturgicalCalendar.kt
           grep -q 'fun AssistantApp' app/src/main/java/br/com/projetopessoal/assistente/ui/AssistantApp.kt
           echo "VIRTUS 0.4.3 sources verified in Android source set." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Run VIRTUS unit tests
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
 
       - name: Build VIRTUS 0.4.3 APK
         run: gradle --no-daemon --stacktrace :app:assembleDebug
