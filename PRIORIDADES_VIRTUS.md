@@ -5,6 +5,8 @@
   - Catálogo dos 20 mistérios implementado e compartilhado entre a seleção e a oração guiada.
   - Entrada direta intitulada "Santo Terço", sem convite redundante; mostra o conjunto sugerido para o dia e permite seleção manual.
   - Tela de oração reorganizada em um fluxo único: oração atual no topo, imagem do mistério em destaque, meditação e referência bíblica, progresso e controles de etapa.
+  - Entrada sem convite redundante: mostra o conjunto sugerido, permite seleção manual e apresenta uma única prévia visual do primeiro mistério; não cria uma galeria de cinco cartões.
+  - Na contemplação, a imagem aparece primeiro e a meditação fica em um bloco próprio. Durante as orações, o texto fica no topo, a imagem permanece em destaque e a meditação não é repetida a cada Ave-Maria.
   - Sequência completa incluída: Sinal da Cruz, Credo, Pai-Nosso, três Ave-Marias iniciais (fé, esperança e caridade), Glória, cinco mistérios, Pai-Nosso e dez Ave-Marias individuais em cada dezena, Glória, oração de Fátima opcional e encerramento com Salve-Rainha e Sinal da Cruz.
   - Cada Ave-Maria das dezenas é uma etapa própria; as dez contas permanecem visíveis no indicador de progresso e a imagem do mistério continua durante a dezena.
   - No Santo Terço, a imagem aparece limpa, sem faixa de autoria/licença ou chamada para abrir o Wikimedia. O componente aceita ilustrações locais empacotadas; enquanto a coleção final não é incluída no APK, mantém a busca de cena como alternativa sem créditos visíveis.
