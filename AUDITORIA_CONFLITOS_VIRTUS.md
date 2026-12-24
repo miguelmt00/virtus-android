@@ -1,37 +1,56 @@
-# Auditoria dos conflitos — VIRTUS
+# Auditoria de conflitos e integração — VIRTUS
 
-## Resultado da leitura do repositório `miguelmt00/virtus-android`
+**Revisão:** 24 de dezembro de 2026  
+**Repositório:** `miguelmt00/virtus-android`
 
-Foi possível ler o repositório e os arquivos da branch `main`. A integração, porém, recusou gravações via API com HTTP 403 (`Resource not accessible by integration`), portanto nenhuma alteração foi aplicada diretamente pelo assistente.
+Este documento substitui o diagnóstico histórico abaixo como referência do estado atual. As observações antigas sobre versão 0.1.0/0.4.2 e sobre arquivos fora do source set descrevem problemas de etapas anteriores do projeto, não o estado atual da branch de desenvolvimento.
 
-## Causa da versão antiga no celular
+## Estado verificado
 
-1. `app/build.gradle.kts` ainda declara `versionCode = 1` e `versionName = "0.1.0"`.
-2. O arquivo realmente compilado é `app/src/main/java/br/com/projetopessoal/assistente/ui/AssistantApp.kt`, que ainda é a tela visual antiga (aprox. 5,5 KB).
-3. A tela interativa (aprox. 33 KB) foi enviada como `AssistantApp.kt` na raiz do repositório. Esse caminho não faz parte do source set do módulo Android e, por isso, o Gradle não o compila.
-4. `LiturgicalCalendar.kt` também está na raiz, fora do source set Android.
+- Branch de desenvolvimento: `feat/rosary-20-mysteries-v2`.
+- HEAD verificado na revisão: `a1272b3878bf0e0a05988a012a0da8e9993b1a52`.
+- Base: `main` em `d00475a343822bfadc08c53f0489f9875818c82d`.
+- Comparação: 71 commits à frente e 0 atrás.
+- PR #3: aberto, Draft, destino `main`; GitHub reporta `mergeable=true`.
+- GitHub Actions #242: sucesso no HEAD acima, incluindo testes unitários, assembleDebug, verificação e upload do APK.
+- Nenhuma alteração foi feita em `main`.
 
-## Conflito de Gradle
+## Pull requests
 
-- O `build.gradle.kts` da raiz contém `plugins { id("com.android.application") }` sem versão e inclui blocos `android {}` e `dependencies {}` de módulo. Essa configuração está no arquivo errado.
-- Existem arquivos chamados `build.gradle (1).kts` e `build.gradle (9).kts` com versões dos plugins, mas o Gradle não os reconhece como `build.gradle.kts`.
-- `app/build.gradle.kts` deve conter a configuração Android e as dependências; o arquivo da raiz deve declarar as versões dos plugins com `apply false`.
+### PR #3 — Santo Terço contemplativo e Calendário Litúrgico
+- Estado: aberto, Draft.
+- Branch: `feat/rosary-20-mysteries-v2` → `main`.
+- Sem conflito de merge reportado pelo GitHub na revisão.
+- Continua sendo a linha principal de desenvolvimento desta etapa.
 
-## Conflito do ícone
+### PR #1 — identidade visual e lembretes diários
+- Estado: aberto, Draft.
+- Branch: `feat/virtus-home-notifications` → `main`.
+- GitHub reporta `mergeable=false` e `mergeable_state=dirty`: existe conflito de integração.
+- Contém alterações em lembretes, tela inicial, tema e ícone de notificação. Não mesclar diretamente; revisar o que ainda é útil e reaplicar de forma controlada na branch atual, se necessário.
 
-- O manifesto do módulo usa `@mipmap/ic_launcher`, mas o repositório tem ícones extras na raiz e não tinha o conjunto correto de `mipmap-*` dentro de `app/src/main/res/`.
-- O pacote de correção move o ícone adaptativo e os tamanhos de launcher para os caminhos de recursos do módulo Android.
+### PR #2 — fundação de design UI/UX
+- Estado: aberto, não Draft.
+- Branch: `design/ui-ux-pro-max-foundation` → `feat/virtus-reminders-streak-rosary-07`.
+- GitHub reporta mergeabilidade e estado `clean`, mas a base é uma branch intermediária, não `main`.
+- A descrição menciona VIRTUS 0.7.0 e paleta vinho/dourado/marfim, enquanto a branch principal atual do PR #3 está em 0.4.4. Reconciliar a cadeia de branches e versões antes de qualquer integração.
 
-## Workflow
+## Ícone e identidade visual
 
-- O workflow executado é `.github/workflows/build-apk.yml`.
-- Um arquivo `build-apk.yml` solto na raiz não é um workflow do GitHub Actions.
-- A configuração anterior não garantia que o código interativo estivesse no source set nem que a versão do módulo fosse a nova.
+- O Manifest usa `@mipmap/ic_launcher` e `@mipmap/ic_launcher_round`.
+- Os recursos adaptativos apontam para `@color/virtus_icon_background` e `@drawable/virtus_launcher_foreground`.
+- O fundo atual é vinho `#521F32`; o foreground é uma cruz vetorial dourada de quatro braços com contorno circular.
+- O PNG `virtus_icon.png` é uma arte dourada sobre fundo vinho, mas não é a origem do foreground adaptativo atualmente referenciado pelo launcher.
+- A Cruz de Malta azul-marinho e dourada discutida recentemente ainda é uma direção de design, não uma implementação aprovada. Não substituir o ícone ou a paleta geral antes de comparar propostas e decidir o escopo.
 
-## Pacote de correção
+## Pendências técnicas/documentais identificadas
 
-`VIRTUS_0.4.2_PATCH.zip` contém os caminhos corrigidos, `versionName 0.4.2`, `versionCode 6`, o código interativo dentro de `app/src/main/java/...`, o calendário litúrgico, os recursos do ícone adaptativo e um workflow com verificações prévias.
+1. O README anterior descrevia a versão 0.4.1 e instruía upload/commit diretamente em `main`; foi atualizado para 0.4.4 e para o fluxo pela branch de desenvolvimento.
+2. O repositório não contém Gradle Wrapper (`gradlew` e `gradle/wrapper`). O workflow atual continua compilando porque instala Gradle 8.11.1 explicitamente; adicionar wrapper para builds locais reproduzíveis.
+3. O workflow ainda usa `sdkmanager` legado e emite aviso de descontinuação; migrar para Android CLI recomendada.
+4. Continuar curadoria das 14 imagens restantes do Santo Terço e validar em aparelho físico.
+5. Revisar dados e biografias do Calendário Litúrgico com fontes confiáveis.
 
-## Limite de teste
+## Conclusão
 
-O pacote foi verificado estruturalmente e o YAML foi validado. Não foi possível executar `:app:assembleDebug` neste ambiente por ausência do Android SDK/Gradle. A validação final de compilação deve ser feita pelo GitHub Actions.
+Não foi identificado conflito de integração no PR #3 na revisão atual. O conflito real reportado é no PR #1. O PR #2 está limpo, mas depende de uma branch intermediária e precisa de decisão de organização. Manter `main` intacta e não mesclar nenhum PR sem revisão e autorização explícita.

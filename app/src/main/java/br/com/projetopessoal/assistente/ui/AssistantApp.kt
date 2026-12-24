@@ -29,7 +29,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -134,6 +134,7 @@ fun AssistantApp() {
     val context = LocalContext.current
     var selected by remember { mutableIntStateOf(0) }
     var showLiturgicalCalendar by remember { mutableStateOf(false) }
+    var showRosaryGuide by remember { mutableStateOf(false) }
     var returnSection by remember { mutableIntStateOf(0) }
 
     fun openLiturgicalCalendar() {
@@ -220,7 +221,7 @@ fun AssistantApp() {
         Icons.Default.Home,
         Icons.Default.CalendarMonth,
         Icons.Default.CheckCircle,
-        Icons.Default.MenuBook,
+        Icons.AutoMirrored.Filled.MenuBook,
         Icons.Default.Folder,
         Icons.Default.Favorite
     )
@@ -228,7 +229,7 @@ fun AssistantApp() {
     Scaffold(
         containerColor = Ivory,
         bottomBar = {
-            NavigationBar(containerColor = Paper) {
+            if (!showRosaryGuide && !showLiturgicalCalendar) NavigationBar(containerColor = Paper) {
                 sections.forEachIndexed { index, label ->
                     NavigationBarItem(
                         selected = selected == index,
@@ -243,7 +244,7 @@ fun AssistantApp() {
             }
         },
         floatingActionButton = {
-            if (selected != 0 && !showLiturgicalCalendar) {
+            if (selected != 0 && !showLiturgicalCalendar && !showRosaryGuide) {
                 FloatingActionButton(
                     onClick = { openEditor() },
                     containerColor = Wine,
@@ -255,6 +256,10 @@ fun AssistantApp() {
         }
     ) { padding ->
         when {
+            showRosaryGuide -> RosaryGuideScreen(
+                modifier = Modifier.padding(padding),
+                onBack = { showRosaryGuide = false }
+            )
             showLiturgicalCalendar -> LiturgicalCalendarScreen(
                 modifier = Modifier.padding(padding),
                 onBack = {
@@ -280,7 +285,8 @@ fun AssistantApp() {
                 onEdit = { openEditor(it) },
                 onDelete = { deleteEntry(it) },
                 onChange = { changeEntry(it) },
-                onOpenCalendar = { openLiturgicalCalendar() }
+                onOpenCalendar = { openLiturgicalCalendar() },
+                onOpenRosary = { showRosaryGuide = true }
             )
         }
     }
@@ -391,7 +397,7 @@ private fun HomeScreen(
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                QuickCard("Leituras", Icons.Default.MenuBook, readings.size, Modifier.weight(1f)) { onNavigate(3) }
+                QuickCard("Leituras", Icons.AutoMirrored.Filled.MenuBook, readings.size, Modifier.weight(1f)) { onNavigate(3) }
                 QuickCard("Projetos", Icons.Default.Folder, projects.size, Modifier.weight(1f)) { onNavigate(4) }
             }
         }
@@ -424,7 +430,8 @@ private fun EntrySectionScreen(
     onEdit: (VirtusEntry) -> Unit,
     onDelete: (VirtusEntry) -> Unit,
     onChange: (VirtusEntry) -> Unit,
-    onOpenCalendar: () -> Unit
+    onOpenCalendar: () -> Unit,
+    onOpenRosary: () -> Unit
 ) {
     val title = when (section) {
         1 -> "Agenda"
@@ -469,6 +476,7 @@ private fun EntrySectionScreen(
                     }
                 }
             }
+            item { RosaryFeatureCard(onClick = onOpenRosary) }
             item { LectioDivinaCard(context) }
             item { SectionHeading("Intenções de oração") }
         }
@@ -539,7 +547,7 @@ private fun EntryCard(
                 Icon(
                     imageVector = when (section) {
                         1 -> Icons.Default.CalendarMonth
-                        3 -> Icons.Default.MenuBook
+                        3 -> Icons.AutoMirrored.Filled.MenuBook
                         else -> Icons.Default.Favorite
                     },
                     contentDescription = null,
@@ -572,7 +580,7 @@ private fun EntryCard(
                 if (section == 3) {
                     Spacer(Modifier.height(5.dp))
                     LinearProgressIndicator(
-                        progress = entry.progress / 100f,
+                        progress = { entry.progress / 100f },
                         modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
                         color = Wine,
                         trackColor = Ivory
@@ -696,6 +704,28 @@ private fun EntryEditorDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } }
     )
+}
+
+@Composable
+private fun RosaryFeatureCard(onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = Wine),
+        shape = RoundedCornerShape(18.dp)
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Default.Favorite, contentDescription = null, tint = Gold, modifier = Modifier.size(28.dp))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("Santo Terço", color = Ivory, fontWeight = FontWeight.SemiBold)
+                Text("Reze com os mistérios do dia e acompanhe cada dezena.", color = Ivory.copy(alpha = .82f), fontSize = 11.sp)
+            }
+            Icon(Icons.Default.ChevronRight, contentDescription = "Abrir Santo Terço", tint = Gold)
+        }
+    }
 }
 
 @Composable

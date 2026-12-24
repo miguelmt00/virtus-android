@@ -17,8 +17,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -90,14 +90,14 @@ internal fun DailyLiturgyWebPage(
             IconButton(onClick = {
                 if (webView.canGoBack()) webView.goBack() else onBack()
             }) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Voltar")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar")
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(dateLabel, style = MaterialTheme.typography.bodySmall)
             }
             IconButton(onClick = { openExternal(context, url) }) {
-                Icon(Icons.Default.OpenInNew, contentDescription = "Abrir no navegador")
+                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Abrir no navegador")
             }
         }
 

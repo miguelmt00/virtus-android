@@ -21,7 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
@@ -704,18 +704,18 @@ internal fun LiturgicalCalendarScreen(
     val selectedEvents = eventsByDate[selectedDate].orEmpty().filter { matchesLiturgicalFilter(it, filter) }
     val filteredMonthEvents = monthEvents.filter { matchesLiturgicalFilter(it, filter) }
 
-    if (activePage != null) {
-        val saintPage = activePage == "saint"
-        val sourceUrl = if (saintPage) {
-            "https://www.vaticannews.va/pt/santo-do-dia/${selectedDate.monthValue.toString().padStart(2, '0')}/${selectedDate.dayOfMonth.toString().padStart(2, '0')}.html"
-        } else {
-            "https://a12.com/deusconosco/$selectedDate/"
-        }
+    if (activePage == "saint") {
+        SaintDetailScreen(
+            date = selectedDate,
+            events = eventsByDate[selectedDate].orEmpty(),
+            onBack = { activePage = null }
+        )
+    } else if (activePage == "liturgy") {
         DailyLiturgyWebPage(
-            title = if (saintPage) "Santo do dia" else "Liturgia diária",
+            title = "Liturgia diária",
             selectedDate = selectedDate,
-            url = sourceUrl,
-            isSaintPage = saintPage,
+            url = "https://a12.com/deusconosco/$selectedDate/",
+            isSaintPage = false,
             onBack = { activePage = null }
         )
     } else {
@@ -728,7 +728,7 @@ internal fun LiturgicalCalendarScreen(
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Voltar", tint = CalendarWine)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar", tint = CalendarWine)
                     }
                     Column(Modifier.weight(1f)) {
                         Text("VIRTUS · VIDA LITÚRGICA", color = CalendarWine, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
@@ -870,6 +870,7 @@ internal fun LiturgicalCalendarScreen(
                 item {
                     SaintOfDayCard(
                         date = selectedDate,
+                        events = selectedEvents,
                         onOpen = { activePage = "saint" }
                     )
                 }
@@ -915,31 +916,172 @@ internal fun LiturgicalCalendarScreen(
 @Composable
 private fun SaintOfDayCard(
     date: LocalDate,
+    events: List<LiturgicalEvent>,
     onOpen: () -> Unit
 ) {
     val context = LocalContext.current
     val locale = Locale("pt", "BR")
     val dateLabel = date.format(java.time.format.DateTimeFormatter.ofPattern("d 'de' MMMM", locale))
+    val saintEvents = events.filter { event ->
+        event.scope.contains("Recordação", ignoreCase = true) ||
+            event.title.startsWith("São ", ignoreCase = true) ||
+            event.title.startsWith("Santo ", ignoreCase = true) ||
+            event.title.startsWith("Santa ", ignoreCase = true) ||
+            event.title.startsWith("Santos ", ignoreCase = true) ||
+            event.title.startsWith("Bem-aventurada ", ignoreCase = true) ||
+            event.title.startsWith("Bem-aventurado ", ignoreCase = true) ||
+            event.title.startsWith("Beata ", ignoreCase = true) ||
+            event.title.startsWith("Beato ", ignoreCase = true)
+    }
+
     Card(colors = CardDefaults.cardColors(containerColor = CalendarPaper), shape = RoundedCornerShape(18.dp)) {
         Column(
             Modifier.fillMaxWidth().padding(15.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp)
+            verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             Text("SANTO DO DIA", color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
             Text("Santos e testemunhos de santidade · $dateLabel", color = CalendarInk, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Text(
-                "Consulte a imagem, a biografia breve e a memória hagiográfica correspondente a esta data. O santo do dia é apresentado separadamente do grau litúrgico celebrado na Missa.",
+                "Conheça os santos lembrados nesta data. As recordações devocionais aparecem separadas do grau litúrgico efetivamente celebrado na Missa.",
                 color = CalendarInk.copy(alpha = .76f),
                 fontSize = 12.sp
             )
+
+            if (saintEvents.isEmpty()) {
+                Text(
+                    "Ainda não há um santo cadastrado nesta data na base local. Consulte uma fonte hagiográfica para conhecer outras comemorações do dia.",
+                    color = CalendarMuted,
+                    fontSize = 12.sp
+                )
+            } else {
+                saintEvents.forEach { saint ->
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFFF3EBDD))
+                            .padding(11.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        SaintArtwork(saintName = saint.title)
+                        Text(saint.title, color = CalendarWine, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text(saint.rank, color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(saint.description, color = CalendarInk.copy(alpha = .82f), fontSize = 12.sp)
+                        Text("Fonte: ${saint.source}", color = CalendarMuted, fontSize = 9.sp)
+                    }
+                }
+            }
+
             Button(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
-                Text("Ver imagem e história do santo")
+                Text("Consultar mais sobre o santo do dia")
             }
             TextButton(
                 onClick = { openExternal(context, "https://santo.cancaonova.com/santos/") },
                 modifier = Modifier.align(Alignment.End)
             ) {
                 Text("Consultar também a Canção Nova")
+            }
+        }
+    }
+}
+
+@Composable
+private fun SaintDetailScreen(
+    date: LocalDate,
+    events: List<LiturgicalEvent>,
+    onBack: () -> Unit
+) {
+    val context = LocalContext.current
+    val locale = Locale("pt", "BR")
+    val dateLabel = date.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM 'de' yyyy", locale))
+        .replaceFirstChar { it.titlecase(locale) }
+    val saintEvents = events.filter { event ->
+        event.scope.contains("Recordação", ignoreCase = true) ||
+            event.title.startsWith("São ", ignoreCase = true) ||
+            event.title.startsWith("Santo ", ignoreCase = true) ||
+            event.title.startsWith("Santa ", ignoreCase = true) ||
+            event.title.startsWith("Santos ", ignoreCase = true) ||
+            event.title.startsWith("Bem-aventurada ", ignoreCase = true) ||
+            event.title.startsWith("Bem-aventurado ", ignoreCase = true) ||
+            event.title.startsWith("Beata ", ignoreCase = true) ||
+            event.title.startsWith("Beato ", ignoreCase = true)
+    }
+
+    Scaffold(containerColor = CalendarIvory) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar", tint = CalendarWine)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text("VIRTUS · VIDA LITÚRGICA", color = CalendarWine, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                        Text("Santo do dia", color = CalendarInk, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = CalendarWine), shape = RoundedCornerShape(20.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text("MEMÓRIA E TESTEMUNHO", color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                        Text(dateLabel, color = CalendarIvory, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Conheça os santos e testemunhos de santidade registrados para esta data. A classificação abaixo informa a natureza do registro e não substitui o calendário próprio da diocese.",
+                            color = CalendarIvory.copy(alpha = .86f), fontSize = 12.sp
+                        )
+                    }
+                }
+            }
+            if (saintEvents.isEmpty()) {
+                item {
+                    CalendarEmptyCard(
+                        "Nenhum santo cadastrado nesta data",
+                        "A base local ainda não possui um registro hagiográfico para este dia. Consulte as fontes externas para ampliar a pesquisa."
+                    )
+                }
+            } else {
+                items(saintEvents, key = { "saint-detail-${it.date}-${it.title}" }) { saint ->
+                    Card(colors = CardDefaults.cardColors(containerColor = CalendarPaper), shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SaintArtwork(saintName = saint.title)
+                            Text(saint.title, color = CalendarWine, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                            Text(saint.rank.uppercase(), color = CalendarGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .7.sp)
+                            Text(saint.description, color = CalendarInk, fontSize = 14.sp)
+                            Spacer(Modifier.fillMaxWidth().height(1.dp).background(CalendarGold.copy(alpha = .35f)))
+                            Text("Natureza do registro", color = CalendarWine, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(saint.scope, color = CalendarInk.copy(alpha = .82f), fontSize = 12.sp)
+                            Text("Fonte informada na base", color = CalendarWine, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(saint.source, color = CalendarMuted, fontSize = 11.sp)
+                        }
+                    }
+                }
+            }
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFECE2D3)), shape = RoundedCornerShape(16.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("Nota sobre as celebrações", color = CalendarWine, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(
+                            "Uma recordação hagiográfica pode ajudar na oração e no estudo, mas não significa necessariamente que o santo seja celebrado na Missa neste dia. Para a celebração oficial, prevalecem o Calendário Romano e o calendário próprio aprovado para a Igreja local.",
+                            color = CalendarInk, fontSize = 11.sp
+                        )
+                    }
+                }
+            }
+            item {
+                Text("Consultar fontes externas", color = CalendarInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                TextButton(onClick = {
+                    openExternal(context, "https://www.vaticannews.va/pt/santo-do-dia/${date.monthValue.toString().padStart(2, '0')}/${date.dayOfMonth.toString().padStart(2, '0')}.html")
+                }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Vatican News · Santo do dia")
+                }
+                TextButton(onClick = {
+                    openExternal(context, "https://santo.cancaonova.com/santos/")
+                }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Canção Nova · Santos")
+                }
             }
         }
     }
@@ -975,7 +1117,7 @@ private fun DailyLiturgyGuideCard(
                 fontSize = 12.sp
             )
             Text("${completed.size} de ${steps.size} etapas concluídas", color = CalendarWine, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-            LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
+            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
             steps.forEachIndexed { index, step ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(

@@ -1,34 +1,35 @@
-# VIRTUS 0.4.1 — projeto Android completo
+# VIRTUS 0.4.4
 
-Este ZIP já está organizado como raiz do repositório. Depois de extrair, você deve ver `app/`, `.github/`, `build.gradle.kts` e `settings.gradle.kts` no mesmo nível.
+Aplicativo Android católico de organização pessoal e vida espiritual. O projeto está em desenvolvimento ativo.
 
-## Atualização no GitHub
+## Estado atual
 
-1. Extraia o ZIP.
-2. Abra `miguelmt00/virtus-android` → **Add file** → **Upload files**.
-3. Arraste o **conteúdo** da pasta extraída, sem colocar tudo dentro de uma pasta extra.
-4. Confirme que os caminhos enviados começam por `app/` e `.github/` e substituem os arquivos de mesmo caminho.
-5. Faça o commit na branch `main`.
-6. Em **Actions**, escolha a execução **Build VIRTUS APK** e baixe o artefato `VIRTUS-0.4.1-debug-apk`.
+- Versão Android: **0.4.4** (`versionCode 8`).
+- `applicationId`: `br.com.virtus.app`.
+- Módulo Android: `app/`.
+- Workflow de validação e APK: `.github/workflows/build-apk.yml`.
+- Branch de desenvolvimento atual: `feat/rosary-20-mysteries-v2`.
+- Pull request de desenvolvimento: [PR #3 — Santo Terço e Calendário Litúrgico](https://github.com/miguelmt00/virtus-android/pull/3).
 
-## Como evitar instalar um APK antigo
+## Compilar e testar
 
-O workflow agora verifica `versionCode = 5`, `versionName = 0.4.1`, o formulário de cadastro e as telas interativas antes de compilar. Se os arquivos dentro de `app/src/main/...` não tiverem sido substituídos, a etapa de verificação falhará em vez de criar um APK desatualizado.
+O GitHub Actions configura Java 17, Android SDK 35 e Gradle 8.11.1, executa os testes unitários, compila o APK debug e publica o artefato na execução correspondente.
 
-O `applicationId` permanece `br.com.virtus.app`, para permitir atualizar a instalação anterior.
+Para testar a versão mais recente, abra a aba **Actions**, selecione uma execução bem-sucedida do workflow **Build VIRTUS 0.4.4 APK** na branch de desenvolvimento e baixe o artefato `VIRTUS-0.4.4-debug-apk`.
 
-## Funcionalidades incluídas
+O projeto ainda não inclui Gradle Wrapper; o workflow instala a versão de Gradle explicitamente. A inclusão do wrapper está registrada nas prioridades técnicas.
+
+## Funcionalidades e frentes em andamento
 
 - Navegação entre Início, Agenda, Tarefas, Leituras, Projetos e Fé.
-- Cartões rápidos clicáveis.
-- Agenda: cadastrar, editar e excluir compromissos com data e horário em campos de texto.
-- Tarefas: cadastrar, editar, excluir e concluir.
-- Leituras: cadastrar materiais e acompanhar o progresso com controle deslizante.
-- Projetos: cadastrar, editar, excluir e marcar como concluídos.
-- Fé: intenções de oração e anotações de Lectio Divina salvas localmente.
-- Calendário litúrgico: navegação por mês, busca, filtros e breves descrições.
-- Ícone adaptativo do Android.
+- Persistência local para os dados do aplicativo.
+- Calendário litúrgico com navegação, registros de santos e informações de contexto.
+- Santo Terço guiado com catálogo dos vinte mistérios, sequência de oração, progresso e primeira coleção de imagens sacras locais.
+- Curadoria das imagens restantes, revisão do calendário e validação em aparelho físico continuam em andamento.
 
-## Limitações ainda existentes
+## Fluxo de contribuição
 
-A data e o horário da Agenda são digitados manualmente (ainda não há seletor visual de calendário/relógio). O módulo Agenda ainda não programa notificações; o módulo Fé guarda um conjunto atual de anotações de Lectio Divina, sem histórico diário separado. Não há sincronização em nuvem.
+- Desenvolver na branch de trabalho indicada para a tarefa e abrir/atualizar o pull request correspondente.
+- Não enviar commits diretamente para `main`.
+- Não mesclar pull requests sem revisão e autorização explícita.
+- Consultar [PRIORIDADES_VIRTUS.md](PRIORIDADES_VIRTUS.md) antes de iniciar uma nova frente.
