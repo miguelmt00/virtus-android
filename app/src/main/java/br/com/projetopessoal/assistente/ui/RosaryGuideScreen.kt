@@ -312,7 +312,12 @@ internal fun RosaryGuideScreen(
                             current.title == "Glória ao Pai" || current.title == "Ó meu Jesus" -> 10
                             else -> 0
                         },
-                        isPrayer = current.title != "Ave-Maria"
+                        detailLabel = when (current.title) {
+                            "Ave-Maria" -> "${current.beadNumber ?: 0} de 10 Ave-Marias"
+                            "Pai-Nosso" -> "Pai-Nosso da dezena"
+                            "Glória ao Pai" -> "Dezena concluída"
+                            else -> "Oração de Fátima"
+                        }
                     )
                 }
             }
@@ -427,7 +432,7 @@ private fun MysterySetChip(
 private fun DecadeProgress(
     mysteryNumber: Int,
     beadNumber: Int,
-    isPrayer: Boolean
+    detailLabel: String
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = RosaryPaper),
@@ -447,7 +452,7 @@ private fun DecadeProgress(
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
-                    if (isPrayer) "Preparação e conclusão" else "$beadNumber de 10 Ave-Marias",
+                    detailLabel,
                     color = RosaryMuted,
                     fontSize = 10.sp
                 )
