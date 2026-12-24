@@ -213,7 +213,8 @@ private fun loadSaintArtwork(searchTerm: String): SaintArtwork? {
                     titleWord.length >= 5 && (titleWord.startsWith(word) || word.startsWith(titleWord))
                 }
             }
-            if (relevance == 0) return@mapNotNull null
+            // Prefer a genuinely descriptive title instead of accepting a single incidental word.
+            if (relevance < 2) return@mapNotNull null
 
             val artistHtml = metadata.optJSONObject("Artist")?.optString("value").orEmpty()
             val artist = Html.fromHtml(artistHtml, Html.FROM_HTML_MODE_LEGACY)
