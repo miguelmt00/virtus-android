@@ -8,6 +8,7 @@ on:
       - feat/virtus-liturgical-calendar-05
       - feat/virtus-spiritual-life-06
       - feat/virtus-reminders-streak-rosary-07
+      - design/ui-ux-pro-max-foundation
 
 permissions:
   contents: read
