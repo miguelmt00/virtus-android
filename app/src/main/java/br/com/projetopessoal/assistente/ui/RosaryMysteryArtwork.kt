@@ -23,8 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Displays one of the twenty original illustrations bundled in the Android app.
- * No network request or attribution overlay is needed in the prayer experience.
+ * Prefer a bundled local illustration. Until all twenty final files are packaged,
+ * use the same scene-specific Commons lookup as a clean, credit-free fallback.
  */
 @Composable
 internal fun RosaryMysteryArtwork(
@@ -37,27 +37,28 @@ internal fun RosaryMysteryArtwork(
         context.resources.getIdentifier(mystery.imageAsset, "drawable", context.packageName)
     }
 
-    Card(
-        modifier = modifier.fillMaxWidth().height(imageHeight),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFECE2D3))
-    ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            if (resourceId != 0) {
-                Image(
-                    painter = painterResource(resourceId),
-                    contentDescription = "Imagem sacra: ${mystery.title}",
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
-            } else {
-                Text(
-                    "✝",
-                    color = Color(0xFFC5A15B),
-                    fontSize = 40.sp,
-                    fontWeight = FontWeight.Light
-                )
-            }
+    if (resourceId != 0) {
+        Card(
+            modifier = modifier.fillMaxWidth().height(imageHeight),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFECE2D3))
+        ) {
+            Image(
+                painter = painterResource(resourceId),
+                contentDescription = "Imagem sacra: ${mystery.title}",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
         }
+    } else {
+        SaintArtwork(
+            saintName = mystery.title,
+            searchTerm = mystery.imageDescription,
+            artworkDescription = "Representação sacra de ${mystery.title}",
+            modifier = modifier,
+            imageHeight = imageHeight,
+            showAttribution = false,
+            showUnavailableMessage = false
+        )
     }
 }
