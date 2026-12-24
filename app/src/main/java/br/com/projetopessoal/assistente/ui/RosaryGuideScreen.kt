@@ -146,15 +146,15 @@ internal fun RosaryGuideScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            MysterySetChip(RosarySet.JOYFUL, selectedSet) { selectedSet = it; stepIndex = 0; hasCompleted = false }
-                            MysterySetChip(RosarySet.LUMINOUS, selectedSet) { selectedSet = it; stepIndex = 0; hasCompleted = false }
+                            MysterySetChip(RosarySet.JOYFUL, selectedSet, Modifier.weight(1f)) { selectedSet = it; stepIndex = 0; hasCompleted = false }
+                            MysterySetChip(RosarySet.LUMINOUS, selectedSet, Modifier.weight(1f)) { selectedSet = it; stepIndex = 0; hasCompleted = false }
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            MysterySetChip(RosarySet.SORROWFUL, selectedSet) { selectedSet = it; stepIndex = 0; hasCompleted = false }
-                            MysterySetChip(RosarySet.GLORIOUS, selectedSet) { selectedSet = it; stepIndex = 0; hasCompleted = false }
+                            MysterySetChip(RosarySet.SORROWFUL, selectedSet, Modifier.weight(1f)) { selectedSet = it; stepIndex = 0; hasCompleted = false }
+                            MysterySetChip(RosarySet.GLORIOUS, selectedSet, Modifier.weight(1f)) { selectedSet = it; stepIndex = 0; hasCompleted = false }
                         }
                     }
                 }
@@ -412,13 +412,14 @@ internal fun RosaryGuideScreen(
 private fun MysterySetChip(
     set: RosarySet,
     selectedSet: RosarySet,
+    modifier: Modifier = Modifier,
     onSelect: (RosarySet) -> Unit
 ) {
     FilterChip(
         selected = selectedSet == set,
         onClick = { onSelect(set) },
         label = { Text(set.displayName, fontSize = 11.sp) },
-        modifier = Modifier.weight(1f)
+        modifier = modifier
     )
 }
 
