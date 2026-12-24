@@ -59,6 +59,7 @@ jobs:
           test -f app/src/main/java/br/com/projetopessoal/assistente/ui/RosaryMysteries.kt
           test -f app/src/main/java/br/com/projetopessoal/assistente/ui/RosaryGuideScreen.kt
           test -f app/src/main/java/br/com/projetopessoal/assistente/ui/RosaryGuideFlow.kt
+          test -f app/src/main/java/br/com/projetopessoal/assistente/ui/RosaryMysteryArtwork.kt
           test -f app/src/test/java/br/com/projetopessoal/assistente/ui/RosaryGuideFlowTest.kt
           test -f app/src/test/java/br/com/projetopessoal/assistente/ui/RosaryMysteriesTest.kt
           test -f app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
